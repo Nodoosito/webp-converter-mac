@@ -97,6 +97,15 @@ final class ConversionViewModel: ObservableObject {
     }
 
     var canConvert: Bool { !items.isEmpty && settings.outputFolder != nil && !isConverting }
+    var totalCount: Int { items.count }
+    var processedCount: Int {
+        items.filter { item in
+            switch item.status {
+            case .success, .failure: return true
+            case .pending, .processing: return false
+            }
+        }.count
+    }
     var nativeWebPAvailable: Bool { conversionService.isNativeWebPEncodingAvailable }
     var totalGainInMegabytes: Double {
         let successfulItems = items.compactMap { item -> (inputSize: Int64, outputSize: Int64)? in
@@ -434,6 +443,48 @@ final class ConversionViewModel: ObservableObject {
     func formattedGain(for item: FileConversionItem) -> String {
         guard let gain = gainPercentage(for: item) else { return "-" }
         return L10n.format("vm.gain.percent", Int(gain.rounded()))
+    }
+
+    /// Rough pre-conversion size estimate for a source file.
+    ///
+    /// WebP usually reduces size substantially; we approximate the retained
+    /// fraction from the quality slider and any percentage downscaling. This is
+    /// a UI hint only — the real size is measured during conversion.
+    func estimatedOutputSize(for item: FileConversionItem) -> Int64 {
+        let quality = settings.quality // 0.1...1.0
+        // Retained fraction: q = 1.0 keeps ~55%, q = 0.1 keeps ~8% (linear).
+        let retention = 0.08 + (quality - 0.1) / 0.9 * (0.55 - 0.08)
+        let estimate = Double(item.inputSize) * retention * estimatedAreaFactor()
+        return max(0, Int64(estimate))
+    }
+
+    /// Estimation column text: `~<size>` before conversion, actual size after.
+    func displayEstimatedSize(for item: FileConversionItem) -> String {
+        if case .success(_, let outputSize) = item.status {
+            return formattedSize(outputSize)
+        }
+        return "~" + formattedSize(estimatedOutputSize(for: item))
+    }
+
+    /// Gain column text: real gain after conversion, `~` estimate before.
+    func displayGain(for item: FileConversionItem) -> String {
+        if case .success = item.status {
+            return formattedGain(for: item)
+        }
+        guard item.inputSize > 0 else { return "-" }
+        let estimated = estimatedOutputSize(for: item)
+        let percent = (Double(estimated - item.inputSize) / Double(item.inputSize)) * 100
+        return "~" + L10n.format("vm.gain.percent", Int(percent.rounded()))
+    }
+
+    private func estimatedAreaFactor() -> Double {
+        switch settings.resizeSettings.mode {
+        case .percentage:
+            let fraction = settings.resizeSettings.percentage / 100
+            return max(0, fraction * fraction)
+        default:
+            return 1
+        }
     }
 
     func sortIndicator(for column: SortColumn) -> String? {
