@@ -63,7 +63,8 @@ final class ConversionViewModel: ObservableObject {
 
     private let percentageRange: ClosedRange<Double> = 1...100
     private let dimensionRange: ClosedRange<Double> = 1...20_000
-    private let outputFolderDefaultsKey = "selectedOutputFolderPath"
+    private let outputFolderBookmarkKey = "outputFolderBookmark"
+    private var securityScopedFolder: URL?
 
     @Published private(set) var items: [FileConversionItem] = []
     @Published var settings = ConversionSettings()
@@ -237,8 +238,19 @@ final class ConversionViewModel: ObservableObject {
 
     func selectOutputFolder() {
         guard let outputFolder = fileService.openOutputFolderPanel() else { return }
-        settings.outputFolder = outputFolder
-        persistOutputFolder(outputFolder)
+        setOutputFolder(outputFolder, persist: true)
+    }
+
+    /// Activates security-scoped access for `url`, releasing any previous folder,
+    /// and optionally persists a security-scoped bookmark so access survives
+    /// relaunches inside the App Store sandbox.
+    private func setOutputFolder(_ url: URL, persist: Bool) {
+        if let previous = securityScopedFolder, previous != url {
+            previous.stopAccessingSecurityScopedResource()
+        }
+        securityScopedFolder = url.startAccessingSecurityScopedResource() ? url : nil
+        settings.outputFolder = url
+        if persist { persistOutputFolder(url) }
     }
 
     func stopConversion() {
@@ -551,21 +563,37 @@ final class ConversionViewModel: ObservableObject {
     }
 
     private func persistOutputFolder(_ url: URL) {
-        userDefaults.set(url.path, forKey: outputFolderDefaultsKey)
+        do {
+            let data = try url.bookmarkData(
+                options: .withSecurityScope,
+                includingResourceValuesForKeys: nil,
+                relativeTo: nil
+            )
+            userDefaults.set(data, forKey: outputFolderBookmarkKey)
+        } catch {
+            userDefaults.removeObject(forKey: outputFolderBookmarkKey)
+        }
     }
 
     private func restoredOutputFolder() -> URL? {
-        guard let savedPath = userDefaults.string(forKey: outputFolderDefaultsKey) else {
+        guard let data = userDefaults.data(forKey: outputFolderBookmarkKey) else {
             return nil
         }
 
-        var isDirectory = ObjCBool(false)
-        guard FileManager.default.fileExists(atPath: savedPath, isDirectory: &isDirectory), isDirectory.boolValue else {
-            userDefaults.removeObject(forKey: outputFolderDefaultsKey)
+        var isStale = false
+        guard let url = try? URL(
+            resolvingBookmarkData: data,
+            options: .withSecurityScope,
+            relativeTo: nil,
+            bookmarkDataIsStale: &isStale
+        ) else {
+            userDefaults.removeObject(forKey: outputFolderBookmarkKey)
             return nil
         }
 
-        return URL(fileURLWithPath: savedPath, isDirectory: true)
+        securityScopedFolder = url.startAccessingSecurityScopedResource() ? url : nil
+        if isStale { persistOutputFolder(url) }
+        return url
     }
 
     private func finishStoppedConversion() {

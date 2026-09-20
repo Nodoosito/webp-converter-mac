@@ -9,9 +9,6 @@ enum ConversionError: LocalizedError {
     case nativeWebPUnsupported
     case unableToCreateDestination(details: String)
     case failedToFinalize
-    case fallbackEncoderUnavailable
-    case fallbackEncodingFailed(details: String)
-    case unableToWriteTemporaryImage
 
     var errorDescription: String? {
         switch self {
@@ -25,28 +22,14 @@ enum ConversionError: LocalizedError {
             return "Impossible de créer le fichier WEBP de destination. \(details)"
         case .failedToFinalize:
             return "La conversion WEBP a échoué lors de l'écriture finale du fichier."
-        case .fallbackEncoderUnavailable:
-            return "Export WEBP natif indisponible et aucun encodeur de secours trouvé (installez 'cwebp')."
-        case .fallbackEncodingFailed(let details):
-            return "La conversion WEBP via l'encodeur de secours a échoué. \(details)"
-        case .unableToWriteTemporaryImage:
-            return "Impossible d'écrire l'image temporaire pour l'encodeur de secours."
         }
     }
 }
 
+/// Converts images to WebP using the native ImageIO encoder (macOS 14+).
+/// No external binaries or dependencies — App Store sandbox friendly.
 struct ImageConversionService: Sendable {
     private static let webPIdentifier = UTType.webP.identifier
-    nonisolated(unsafe) private static let copiedMetadataKeys: [CFString] = [
-        kCGImagePropertyTIFFDictionary,
-        kCGImagePropertyExifDictionary,
-        kCGImagePropertyGPSDictionary,
-        kCGImagePropertyIPTCDictionary,
-        kCGImagePropertyPNGDictionary,
-        kCGImagePropertyJFIFDictionary,
-        kCGImagePropertyExifAuxDictionary,
-        kCGImagePropertyMakerAppleDictionary
-    ]
 
     var isNativeWebPEncodingAvailable: Bool {
         guard let supported = CGImageDestinationCopyTypeIdentifiers() as? [String] else {
@@ -76,8 +59,6 @@ struct ImageConversionService: Sendable {
         let targetSize = computeTargetSize(for: normalizedImage, settings: settings.resizeSettings)
         let resizedImage = resizeIfNeeded(image: normalizedImage, targetSize: targetSize)
 
-        print("[Resize] \(inputURL.lastPathComponent) original=\(cgImage.width)x\(cgImage.height) normalized=\(normalizedImage.width)x\(normalizedImage.height) target=\(targetSize.width)x\(targetSize.height) resized=\(resizedImage.width)x\(resizedImage.height) mode=\(settings.resizeSettings.mode.rawValue)")
-
         let outputBaseName = outputBaseName(
             for: inputURL,
             settings: settings,
@@ -89,40 +70,14 @@ struct ImageConversionService: Sendable {
             pathExtension: "webp"
         )
 
-        if isNativeWebPEncodingAvailable {
-            do {
-                try exportNativeWebP(
-                    image: resizedImage,
-                    to: outputURL,
-                    quality: settings.quality,
-                    sourceProperties: sourceProperties,
-                    removeMetadata: settings.removeMetadata
-                )
-                logOutputSize(outputURL: outputURL, inputURL: inputURL, encoder: "native")
-                let outputSize = FileService().fileSize(for: outputURL)
-                return (outputURL, outputSize)
-            } catch {
-                try exportWithCWebP(
-                    image: resizedImage,
-                    to: outputURL,
-                    quality: settings.quality,
-                    sourceProperties: sourceProperties,
-                    removeMetadata: settings.removeMetadata
-                )
-                logOutputSize(outputURL: outputURL, inputURL: inputURL, encoder: "cwebp-fallback")
-                let outputSize = FileService().fileSize(for: outputURL)
-                return (outputURL, outputSize)
-            }
-        }
-
-        try exportWithCWebP(
+        try exportNativeWebP(
             image: resizedImage,
             to: outputURL,
             quality: settings.quality,
             sourceProperties: sourceProperties,
             removeMetadata: settings.removeMetadata
         )
-        logOutputSize(outputURL: outputURL, inputURL: inputURL, encoder: "cwebp")
+
         let outputSize = FileService().fileSize(for: outputURL)
         return (outputURL, outputSize)
     }
@@ -134,6 +89,10 @@ struct ImageConversionService: Sendable {
         sourceProperties: [CFString: Any]?,
         removeMetadata: Bool
     ) throws {
+        guard isNativeWebPEncodingAvailable else {
+            throw ConversionError.nativeWebPUnsupported
+        }
+
         guard let destination = CGImageDestinationCreateWithURL(
             outputURL as CFURL,
             Self.webPIdentifier as CFString,
@@ -154,101 +113,6 @@ struct ImageConversionService: Sendable {
 
         guard CGImageDestinationFinalize(destination) else {
             throw ConversionError.failedToFinalize
-        }
-    }
-
-    private func exportWithCWebP(
-        image: CGImage,
-        to outputURL: URL,
-        quality: Double,
-        sourceProperties: [CFString: Any]?,
-        removeMetadata: Bool
-    ) throws {
-        guard let cwebpPath = findCWebPPath() else {
-            if isNativeWebPEncodingAvailable {
-                throw ConversionError.fallbackEncoderUnavailable
-            }
-            throw ConversionError.nativeWebPUnsupported
-        }
-
-        let tempInputURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent(UUID().uuidString)
-            .appendingPathExtension("png")
-
-        try writeTemporaryPNG(
-            image: image,
-            to: tempInputURL,
-            sourceProperties: sourceProperties,
-            removeMetadata: removeMetadata
-        )
-        defer { try? FileManager.default.removeItem(at: tempInputURL) }
-
-        let q = String(Int((quality * 100).rounded()))
-
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: cwebpPath)
-        var arguments = [
-            "-quiet",
-            "-q", q
-        ]
-        if !removeMetadata {
-            arguments.append(contentsOf: ["-metadata", "all"])
-        }
-        arguments.append(contentsOf: [
-            tempInputURL.path,
-            "-o", outputURL.path
-        ])
-        process.arguments = arguments
-
-        let stderr = Pipe()
-        process.standardError = stderr
-
-        try process.run()
-        process.waitUntilExit()
-
-        let errorData = stderr.fileHandleForReading.readDataToEndOfFile()
-        let stderrText = String(data: errorData, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-
-        guard process.terminationStatus == 0 else {
-            throw ConversionError.fallbackEncodingFailed(details: stderrText.isEmpty ? "Code \(process.terminationStatus)." : stderrText)
-        }
-    }
-
-    private func findCWebPPath() -> String? {
-        let candidates = [
-            "/opt/homebrew/bin/cwebp",
-            "/usr/local/bin/cwebp",
-            "/usr/bin/cwebp"
-        ]
-
-        for candidate in candidates where FileManager.default.isExecutableFile(atPath: candidate) {
-            return candidate
-        }
-
-        return nil
-    }
-
-    private func writeTemporaryPNG(
-        image: CGImage,
-        to url: URL,
-        sourceProperties: [CFString: Any]?,
-        removeMetadata: Bool
-    ) throws {
-        guard let destination = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else {
-            throw ConversionError.unableToWriteTemporaryImage
-        }
-        let options: CFDictionary?
-        if removeMetadata {
-            options = [kCGImagePropertyOrientation: CGImagePropertyOrientation.up.rawValue] as CFDictionary
-        } else {
-            options = preservedSourceProperties(
-                for: image,
-                sourceProperties: sourceProperties
-            ) as CFDictionary
-        }
-        CGImageDestinationAddImage(destination, image, options)
-        guard CGImageDestinationFinalize(destination) else {
-            throw ConversionError.unableToWriteTemporaryImage
         }
     }
 
@@ -475,14 +339,5 @@ struct ImageConversionService: Sendable {
         context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
 
         return context.makeImage() ?? image
-    }
-
-    private func logOutputSize(outputURL: URL, inputURL: URL, encoder: String) {
-        guard let source = CGImageSourceCreateWithURL(outputURL as CFURL, nil),
-              let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
-            return
-        }
-
-        print("[Resize] \(inputURL.lastPathComponent) output=\(image.width)x\(image.height) encoder=\(encoder)")
     }
 }
