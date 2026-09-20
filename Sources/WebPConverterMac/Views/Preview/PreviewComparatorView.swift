@@ -8,10 +8,11 @@ struct PreviewComparatorView: View {
     let currentLanguage: AppLanguage
 
     var body: some View {
-        LiquidGlassCard(cornerRadius: 16) {
-            VStack(spacing: 12) {
+        LiquidGlassCard(cornerRadius: 16, padding: 18) {
+            VStack(spacing: 14) {
                 Text(L10n.text("preview.title", language: currentLanguage))
-                    .font(.headline)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(OrloColors.text)
                     .frame(maxWidth: .infinity, alignment: .center)
 
                 content
@@ -40,16 +41,20 @@ struct PreviewComparatorView: View {
     }
 
     private var placeholder: some View {
-        RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .fill(.quaternary.opacity(0.4))
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(OrloColors.surface2)
             .overlay(
-                VStack(spacing: 10) {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(OrloColors.line, lineWidth: 1)
+            )
+            .overlay(
+                VStack(spacing: 12) {
                     Image(systemName: "photo.on.rectangle.angled")
-                        .font(.system(size: 28, weight: .light))
-                        .foregroundStyle(.secondary)
+                        .font(.system(size: 30, weight: .light))
+                        .foregroundStyle(OrloColors.text3)
                     Text(viewModel.previewMessage)
-                        .foregroundStyle(.secondary)
-                        .font(.callout)
+                        .foregroundStyle(OrloColors.text3)
+                        .font(.system(size: 13))
                         .multilineTextAlignment(.center)
                 }
                 .padding()
@@ -58,6 +63,6 @@ struct PreviewComparatorView: View {
     }
 
     private func sizedLabel(_ key: String, size: Int64) -> String {
-        "\(L10n.text(key, language: currentLanguage)) (\(viewModel.formattedSize(size)))"
+        "\(L10n.text(key, language: currentLanguage)) · \(viewModel.formattedSize(size))"
     }
 }

@@ -3,50 +3,87 @@ import SwiftUI
 struct LanguageSelectionView: View {
     @Binding var selectedLanguage: String
 
-    private var appIcon: NSImage? {
-        NSApp.applicationIconImage
-    }
+    private var appIcon: NSImage? { NSApp.applicationIconImage }
 
     var body: some View {
-        VStack(spacing: 20) {
-            HStack(spacing: 16) {
-                if let icon = appIcon {
-                    Image(nsImage: icon)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 64, height: 64)
-                }
-                
-                VStack(spacing: 8) {
+        ZStack {
+            OrloBackground()
+
+            VStack(spacing: 28) {
+                logo
+                    .frame(width: 76, height: 76)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(OrloColors.line, lineWidth: 1))
+                    .shadow(color: OrloColors.cardShadow, radius: 16, y: 6)
+
+                VStack(spacing: 10) {
                     Text(L10n.text("app.name"))
-                        .font(.largeTitle.bold())
+                        .font(.system(size: 34, weight: .bold))
+                        .foregroundStyle(OrloColors.text)
                     Text(L10n.text("language.selection.title"))
-                        .font(.title3.weight(.semibold))
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(OrloColors.text2)
                     Text(L10n.text("language.selection.subtitle"))
-                        .foregroundStyle(.secondary)
+                        .font(.system(size: 13))
+                        .foregroundStyle(OrloColors.text3)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: 420)
                 }
-            }
 
-            HStack(spacing: 16) {
-                languageButton(code: AppLanguage.fr.rawValue, title: L10n.text("language.selection.french"))
-                languageButton(code: AppLanguage.en.rawValue, title: L10n.text("language.selection.english"))
+                HStack(spacing: 16) {
+                    LanguageCard(flag: "🇫🇷", title: L10n.text("language.selection.french")) {
+                        selectedLanguage = AppLanguage.fr.rawValue
+                    }
+                    LanguageCard(flag: "🇬🇧", title: L10n.text("language.selection.english")) {
+                        selectedLanguage = AppLanguage.en.rawValue
+                    }
+                }
             }
+            .padding(40)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(32)
-        .background(.quaternary.opacity(0.2))
     }
 
-    private func languageButton(code: String, title: String) -> some View {
-        Button {
-            selectedLanguage = code
-        } label: {
-            Text(title)
-                .frame(minWidth: 180)
+    @ViewBuilder
+    private var logo: some View {
+        if let icon = appIcon {
+            Image(nsImage: icon).resizable().scaledToFill()
+        } else {
+            ZStack {
+                RoundedRectangle(cornerRadius: 18, style: .continuous).fill(OrloColors.accentGradient)
+                Image(systemName: "circle.righthalf.filled")
+                    .font(.system(size: 38, weight: .medium))
+                    .foregroundStyle(OrloColors.onAccent)
+            }
         }
-        .buttonStyle(.borderedProminent)
-        .controlSize(.large)
+    }
+}
+
+private struct LanguageCard: View {
+    let flag: String
+    let title: String
+    let action: () -> Void
+
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 10) {
+                Text(flag).font(.system(size: 30))
+                Text(title)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(OrloColors.text)
+            }
+            .frame(width: 156, height: 104)
+            .background(OrloColors.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(hovering ? OrloColors.accent : OrloColors.line, lineWidth: hovering ? 1.5 : 1)
+            )
+            .shadow(color: OrloColors.cardShadow, radius: hovering ? 18 : 12, y: 8)
+        }
+        .buttonStyle(.plain)
+        .scaleEffect(hovering ? 1.02 : 1)
+        .animation(.easeOut(duration: 0.15), value: hovering)
+        .onHover { hovering = $0 }
     }
 }

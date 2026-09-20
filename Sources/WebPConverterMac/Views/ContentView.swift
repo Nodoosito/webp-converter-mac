@@ -59,9 +59,6 @@ struct ContentView: View {
                         commitHeightInput: commitHeightInput
                     )
                     .frame(width: sidebarWidth)
-                    .clipShape(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    )
 
                     VStack(spacing: sectionSpacing) {
                         FileQueueView(viewModel: viewModel, currentLanguage: currentLanguage)
@@ -76,24 +73,24 @@ struct ContentView: View {
             footer
                 .frame(maxWidth: .infinity)
         }
-        .padding(16)
+        .padding(18)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(OrloColors.backgroundGradient)
+        .background(OrloBackground())
 
         .onAppear {
             syncInputsFromSettings()
             ensureLanguageFallback()
         }
-        .onChange(of: viewModel.settings.resizeSettings.percentage) { _ in
+        .onChange(of: viewModel.settings.resizeSettings.percentage) {
             syncInputsFromSettings()
         }
-        .onChange(of: viewModel.settings.resizeSettings.width) { _ in
+        .onChange(of: viewModel.settings.resizeSettings.width) {
             syncInputsFromSettings()
         }
-        .onChange(of: viewModel.settings.resizeSettings.height) { _ in
+        .onChange(of: viewModel.settings.resizeSettings.height) {
             syncInputsFromSettings()
         }
-        .onChange(of: viewModel.settings.resizeSettings.mode) { _ in
+        .onChange(of: viewModel.settings.resizeSettings.mode) {
             syncInputsFromSettings()
         }
         .onDrop(of: [UTType.fileURL.identifier], isTargeted: nil) { providers in
@@ -141,45 +138,100 @@ struct ContentView: View {
             )
         }
         .sheet(isPresented: $showSettings) {
-            VStack(alignment: .leading, spacing: 16) {
-                Text(L10n.text("settings.title", language: currentLanguage))
-                    .font(.headline)
+            settingsSheet
+        }
+    }
 
-                Picker(L10n.text("settings.language.label", language: currentLanguage), selection: $selectedLanguage) {
+    private var settingsSheet: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            Text(L10n.text("settings.title", language: currentLanguage))
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(OrloColors.text)
+
+            VStack(alignment: .leading, spacing: 9) {
+                settingsSectionLabel(L10n.text("settings.language.title", language: currentLanguage))
+                Picker("", selection: $selectedLanguage) {
                     Text(L10n.text("settings.language.french", language: currentLanguage)).tag(AppLanguage.fr.rawValue)
                     Text(L10n.text("settings.language.english", language: currentLanguage)).tag(AppLanguage.en.rawValue)
                 }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+            }
+
+            Divider().overlay(OrloColors.line)
+
+            VStack(alignment: .leading, spacing: 12) {
+                settingsSectionLabel(L10n.text("settings.about", language: currentLanguage))
 
                 HStack {
-                    Button(L10n.text("button.close", language: currentLanguage)) {
-                        showSettings = false
-                    }
+                    Text(L10n.text("settings.version", language: currentLanguage))
+                        .foregroundStyle(OrloColors.text2)
+                    Spacer()
+                    Text("\(AppInfo.version) (\(AppInfo.build))")
+                        .foregroundStyle(OrloColors.text)
+                        .monospacedDigit()
                 }
-                .frame(maxWidth: .infinity, alignment: .trailing)
+                .font(.system(size: 13))
+
+                Button {
+                    NSWorkspace.shared.open(AppInfo.privacyPolicyURL)
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "lock.shield")
+                        Text(L10n.text("settings.privacy_policy", language: currentLanguage))
+                    }
+                    .font(.system(size: 13))
+                    .foregroundStyle(OrloColors.accent)
+                }
+                .buttonStyle(.plain)
+
+                Text(L10n.text("settings.copyright", language: currentLanguage))
+                    .font(.system(size: 11))
+                    .foregroundStyle(OrloColors.text3)
             }
-            .padding(20)
-            .frame(minWidth: 320)
+
+            HStack {
+                Spacer()
+                Button(L10n.text("button.close", language: currentLanguage)) {
+                    showSettings = false
+                }
+                .buttonStyle(OrloGhostButtonStyle())
+            }
         }
+        .padding(24)
+        .frame(width: 380)
+        .background(OrloColors.surface)
+    }
+
+    private func settingsSectionLabel(_ title: String) -> some View {
+        Text(title)
+            .font(.system(size: 11, weight: .semibold))
+            .textCase(.uppercase)
+            .kerning(0.5)
+            .foregroundStyle(OrloColors.text3)
     }
 
     private var footer: some View {
         LiquidGlassCard(padding: 14) {
-            HStack(spacing: 16) {
-                VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 18) {
+                VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text(progressText)
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
+                            .font(.system(size: 12))
+                            .monospacedDigit()
+                            .foregroundStyle(OrloColors.text2)
                         Spacer()
                         if viewModel.totalGainInMegabytes > 0 {
-                            Text(L10n.format("footer.total_gain", language: currentLanguage, viewModel.formattedTotalGain))
-                                .font(.callout.weight(.medium))
-                                .foregroundStyle(.green)
+                            Label(
+                                L10n.format("footer.total_gain", language: currentLanguage, viewModel.formattedTotalGain),
+                                systemImage: "arrow.down.circle.fill"
+                            )
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(OrloColors.good)
                         }
                     }
 
-                    ProgressView(value: viewModel.progress)
-                        .tint(OrloColors.primary)
+                    OrloProgressBar(value: viewModel.progress)
                 }
                 .frame(maxWidth: .infinity)
 
@@ -187,13 +239,14 @@ struct ContentView: View {
                     Button(L10n.text("button.cancel", language: currentLanguage)) {
                         viewModel.stopConversion()
                     }
+                    .buttonStyle(OrloGhostButtonStyle())
                     .disabled(!viewModel.isConverting)
 
                     Button(L10n.text("button.convert_all", language: currentLanguage)) {
                         commitAllResizeInputs()
                         viewModel.convertAll()
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(OrloPrimaryButtonStyle())
                     .disabled(viewModel.items.isEmpty || viewModel.isConverting)
                 }
             }

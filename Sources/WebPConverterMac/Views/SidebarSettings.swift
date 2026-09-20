@@ -23,17 +23,17 @@ struct SidebarSettings: View {
     @State private var isAddingPreset = false
 
     var body: some View {
-        LiquidGlassCard(cornerRadius: 18, padding: 20) {
-            VStack(alignment: .leading, spacing: 22) {
-                presetSection
-                qualitySection
-                metadataSection
-                suffixSection
-                resizeSection
+        LiquidGlassCard(cornerRadius: 18, padding: 18) {
+            VStack(alignment: .leading, spacing: 20) {
+                presetField
+                qualityField
+                metadataField
+                suffixField
+                resizeField
 
                 Spacer(minLength: 12)
 
-                outputSection
+                outputButton
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
@@ -41,46 +41,30 @@ struct SidebarSettings: View {
 
     // MARK: Préréglage
 
-    private var presetSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+    private var presetOptions: [(value: UUID?, title: String)] {
+        [(nil, L10n.text("settings.preset.current", language: currentLanguage))]
+            + viewModel.presets.map { (Optional($0.id), viewModel.displayName(for: $0)) }
+    }
+
+    private var presetField: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            fieldLabel(L10n.text("settings.preset.label", language: currentLanguage))
+
             HStack(spacing: 8) {
-                Text(L10n.text("settings.preset.label", language: currentLanguage))
-
-                Picker("", selection: Binding<UUID?>(
-                    get: { viewModel.selectedPresetID },
-                    set: { viewModel.applyPreset(id: $0) }
-                )) {
-                    Text(L10n.text("settings.preset.current", language: currentLanguage)).tag(UUID?.none)
-                    ForEach(viewModel.presets) { preset in
-                        Text(viewModel.displayName(for: preset)).tag(Optional(preset.id))
-                    }
+                OrloDropdown(selection: viewModel.selectedPresetID, options: presetOptions) {
+                    viewModel.applyPreset(id: $0)
                 }
-                .labelsHidden()
-                .fixedSize()
 
-                if let selectedPreset = viewModel.selectedPreset, viewModel.canDeleteSelectedPreset {
-                    Button(role: .destructive) {
-                        presetPendingDeletion = selectedPreset
-                    } label: {
-                        Image(systemName: "trash")
+                if let selected = viewModel.selectedPreset, viewModel.canDeleteSelectedPreset {
+                    squareButton(system: "trash", tint: OrloColors.bad) {
+                        presetPendingDeletion = selected
                     }
-                    .buttonStyle(.plain)
                     .help(L10n.text("settings.preset.delete_help", language: currentLanguage))
                 }
 
-                Spacer(minLength: 0)
-
-                Button {
-                    withAnimation(.easeInOut(duration: 0.15)) {
-                        isAddingPreset.toggle()
-                    }
-                } label: {
-                    Image(systemName: isAddingPreset ? "xmark" : "plus")
-                        .font(.system(size: 13, weight: .semibold))
-                        .frame(width: 22, height: 22)
+                squareButton(system: isAddingPreset ? "xmark" : "plus", tint: OrloColors.accent) {
+                    withAnimation(.easeInOut(duration: 0.15)) { isAddingPreset.toggle() }
                 }
-                .buttonStyle(.plain)
-                .help(L10n.text("settings.preset.new_name.placeholder", language: currentLanguage))
             }
 
             if isAddingPreset {
@@ -99,6 +83,8 @@ struct SidebarSettings: View {
                             withAnimation(.easeInOut(duration: 0.15)) { isAddingPreset = false }
                         }
                     }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(OrloColors.accent)
                     .disabled(presetNameInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
@@ -108,37 +94,37 @@ struct SidebarSettings: View {
 
     // MARK: Qualité
 
-    private var qualitySection: some View {
+    private var qualityField: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                labelWithInfo(
+                fieldLabel(
                     L10n.text("settings.quality.label", language: currentLanguage),
                     help: L10n.text("settings.quality.help", language: currentLanguage),
                     isPresented: $isQualityHelpPresented
                 )
                 Spacer()
                 Text("\(Int(viewModel.settings.quality * 100))%")
-                    .font(.system(.body, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(OrloColors.accent)
+                    .monospacedDigit()
             }
 
-            Slider(
+            OrloSlider(
                 value: Binding(
                     get: { viewModel.settings.quality },
                     set: { viewModel.updateQuality($0) }
                 ),
-                in: 0.1...1.0,
+                range: 0.1...1.0,
                 step: 0.05
             )
-            .tint(OrloColors.primary)
         }
     }
 
     // MARK: Métadonnées
 
-    private var metadataSection: some View {
-        HStack {
-            labelWithInfo(
+    private var metadataField: some View {
+        HStack(spacing: 10) {
+            fieldLabel(
                 L10n.text("settings.metadata.label", language: currentLanguage),
                 help: L10n.text("settings.metadata.help", language: currentLanguage),
                 isPresented: $isMetadataHelpPresented
@@ -149,54 +135,43 @@ struct SidebarSettings: View {
                 set: { viewModel.updateRemoveMetadata($0) }
             ))
             .labelsHidden()
-            .toggleStyle(.checkbox)
+            .toggleStyle(.switch)
+            .tint(OrloColors.accentDeep)
         }
     }
 
     // MARK: Suffixe
 
-    private var suffixSection: some View {
-        HStack {
-            labelWithInfo(
+    private var suffixField: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            fieldLabel(
                 L10n.text("settings.suffix.label", language: currentLanguage),
                 help: L10n.text("settings.suffix.help", language: currentLanguage),
                 isPresented: $isSuffixHelpPresented
             )
-            Spacer()
-            Picker("", selection: Binding(
-                get: { viewModel.settings.suffixMode },
-                set: { viewModel.updateSuffixMode($0) }
-            )) {
-                ForEach(SuffixMode.allCases) { mode in
-                    Text(mode.localizedTitle).tag(mode)
-                }
+            OrloDropdown(
+                selection: viewModel.settings.suffixMode,
+                options: SuffixMode.allCases.map { ($0, $0.localizedTitle) }
+            ) {
+                viewModel.updateSuffixMode($0)
             }
-            .labelsHidden()
-            .fixedSize()
         }
     }
 
     // MARK: Redimensionnement
 
-    private var resizeSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                labelWithInfo(
-                    L10n.text("settings.resize.label", language: currentLanguage),
-                    help: L10n.text("settings.resize.help", language: currentLanguage),
-                    isPresented: $isResizeHelpPresented
-                )
-                Spacer()
-                Picker("", selection: Binding(
-                    get: { viewModel.settings.resizeSettings.mode },
-                    set: { viewModel.updateResizeMode($0) }
-                )) {
-                    ForEach(ResizeMode.allCases) { mode in
-                        Text(mode.localizedTitle).tag(mode)
-                    }
-                }
-                .labelsHidden()
-                .fixedSize()
+    private var resizeField: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            fieldLabel(
+                L10n.text("settings.resize.label", language: currentLanguage),
+                help: L10n.text("settings.resize.help", language: currentLanguage),
+                isPresented: $isResizeHelpPresented
+            )
+            OrloDropdown(
+                selection: viewModel.settings.resizeSettings.mode,
+                options: ResizeMode.allCases.map { ($0, $0.localizedTitle) }
+            ) {
+                viewModel.updateResizeMode($0)
             }
 
             resizeDetailField
@@ -208,6 +183,9 @@ struct SidebarSettings: View {
                     set: { viewModel.updateKeepAspectRatio($0) }
                 ))
                 .toggleStyle(.checkbox)
+                .tint(OrloColors.accentDeep)
+                .font(.system(size: 12))
+                .foregroundStyle(OrloColors.text2)
             }
         }
     }
@@ -216,42 +194,47 @@ struct SidebarSettings: View {
     private var resizeDetailField: some View {
         switch viewModel.settings.resizeSettings.mode {
         case .percentage:
-            HStack(spacing: 8) {
-                Text("%")
-                AppKitCommitTextField(placeholder: "100", text: $percentageInput, onCommit: commitPercentageInput)
-            }
+            unitField(unit: "%", placeholder: "100", text: $percentageInput, commit: commitPercentageInput)
         case .width:
-            HStack(spacing: 8) {
-                Text("px")
-                AppKitCommitTextField(placeholder: "1920", text: $widthInput, onCommit: commitWidthInput)
-            }
+            unitField(unit: "px", placeholder: "1920", text: $widthInput, commit: commitWidthInput)
         case .height:
-            HStack(spacing: 8) {
-                Text("px")
-                AppKitCommitTextField(placeholder: "1080", text: $heightInput, onCommit: commitHeightInput)
-            }
+            unitField(unit: "px", placeholder: "1080", text: $heightInput, commit: commitHeightInput)
         case .original:
             EmptyView()
         }
     }
 
+    private func unitField(unit: String, placeholder: String, text: Binding<String>, commit: @escaping () -> Void) -> some View {
+        HStack(spacing: 8) {
+            Text(unit)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(OrloColors.text3)
+            AppKitCommitTextField(placeholder: placeholder, text: text, onCommit: commit)
+        }
+    }
+
     // MARK: Dossier de sortie
 
-    private var outputSection: some View {
+    private var outputButton: some View {
         Button {
             viewModel.selectOutputFolder()
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: "folder")
+                    .font(.system(size: 15))
+                    .foregroundStyle(OrloColors.accent)
                 Text(outputFolderLabel)
+                    .font(.system(size: 13))
+                    .foregroundStyle(OrloColors.text)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            .padding(.horizontal, 14)
+            .frame(height: 40)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(OrloColors.controlBackground.opacity(0.6), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(OrloColors.surface2, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(OrloColors.line, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .help(L10n.text("button.choose", language: currentLanguage))
@@ -264,24 +247,43 @@ struct SidebarSettings: View {
 
     // MARK: Helpers
 
-    private func labelWithInfo(_ title: String, help: String, isPresented: Binding<Bool>) -> some View {
-        HStack(spacing: 4) {
+    private func fieldLabel(_ title: String, help: String? = nil, isPresented: Binding<Bool>? = nil) -> some View {
+        HStack(spacing: 6) {
             Text(title)
-            Button {
-                isPresented.wrappedValue.toggle()
-            } label: {
-                Image(systemName: "info.circle")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .buttonStyle(.plain)
-            .popover(isPresented: isPresented, arrowEdge: .bottom) {
-                Text(help)
-                    .font(.callout)
-                    .foregroundStyle(.primary)
-                    .padding(12)
-                    .frame(maxWidth: 280, alignment: .leading)
+                .font(.system(size: 11, weight: .semibold))
+                .textCase(.uppercase)
+                .kerning(0.5)
+                .foregroundStyle(OrloColors.text3)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if let help, let isPresented {
+                Button {
+                    isPresented.wrappedValue.toggle()
+                } label: {
+                    Image(systemName: "info.circle")
+                        .font(.system(size: 11))
+                        .foregroundStyle(OrloColors.text3)
+                }
+                .buttonStyle(.plain)
+                .popover(isPresented: isPresented, arrowEdge: .bottom) {
+                    Text(help)
+                        .font(.callout)
+                        .padding(12)
+                        .frame(maxWidth: 280, alignment: .leading)
+                }
             }
         }
+    }
+
+    private func squareButton(system: String, tint: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: system)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 34, height: 34)
+                .background(OrloColors.surface2, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(OrloColors.line, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
     }
 }

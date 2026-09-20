@@ -1,11 +1,10 @@
 import SwiftUI
 
-/// A translucent "Liquid Glass" surface: a frosted material base tinted with the
-/// Orlo accent and outlined by a thin translucent stroke.
+/// A raised surface: opaque token background, a hairline border, a subtle top
+/// edge highlight (the "glass" rim) and a soft drop shadow for elevation.
 ///
-/// `cornerRadius` and `padding` are configurable (spec: 12–18pt) so nested
-/// panels can dial their depth — a container uses a larger radius, an inner
-/// panel a slightly smaller one.
+/// `cornerRadius` and `padding` are configurable (12–18pt) so nested panels can
+/// dial their depth.
 struct LiquidGlassCard<Content: View>: View {
     var cornerRadius: CGFloat
     var padding: CGFloat
@@ -28,9 +27,14 @@ struct LiquidGlassCard<Content: View>: View {
     var body: some View {
         content
             .padding(padding)
-            .background(shape.fill(OrloColors.cardFill))
-            .background(shape.fill(.ultraThinMaterial))
-            .overlay(shape.stroke(OrloColors.cardStroke, lineWidth: 1))
-            .clipShape(shape)
+            .background(OrloColors.surface, in: shape)
+            .overlay(shape.strokeBorder(OrloColors.line, lineWidth: 1))
+            .overlay(
+                shape.strokeBorder(
+                    LinearGradient(colors: [OrloColors.edge, .clear], startPoint: .top, endPoint: .center),
+                    lineWidth: 1
+                )
+            )
+            .shadow(color: OrloColors.cardShadow, radius: 22, x: 0, y: 14)
     }
 }

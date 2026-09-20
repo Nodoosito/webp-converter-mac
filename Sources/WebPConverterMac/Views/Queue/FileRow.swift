@@ -15,30 +15,42 @@ struct FileRow: View {
 
     var body: some View {
         HStack(spacing: QueueLayout.rowSpacing) {
-            FileThumbnail(url: item.inputURL)
-                .frame(width: QueueLayout.thumb, alignment: .center)
+            FileThumbnail(url: item.inputURL, side: 34)
+                .frame(width: QueueLayout.thumb, alignment: .leading)
 
             Text(item.filename)
+                .font(.system(size: 13))
+                .foregroundStyle(OrloColors.text)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .frame(minWidth: QueueLayout.nameMin, maxWidth: .infinity, alignment: .leading)
 
-            Text(typeLabel)
-                .font(.caption.weight(.medium))
-                .foregroundStyle(.secondary)
-                .frame(width: QueueLayout.type, alignment: .leading)
+            HStack {
+                Text(typeLabel)
+                    .font(.system(size: 10, weight: .semibold))
+                    .kerning(0.4)
+                    .foregroundStyle(OrloColors.text2)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(OrloColors.surface3, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            }
+            .frame(width: QueueLayout.type, alignment: .leading)
 
             Text(viewModel.formattedSize(item.inputSize))
-                .font(.system(.callout, design: .monospaced))
+                .font(.system(size: 12))
+                .monospacedDigit()
+                .foregroundStyle(OrloColors.text2)
                 .frame(width: QueueLayout.size, alignment: .trailing)
 
             Text(viewModel.displayEstimatedSize(for: item))
-                .font(.system(.callout, design: .monospaced))
-                .foregroundStyle(.secondary)
+                .font(.system(size: 12))
+                .monospacedDigit()
+                .foregroundStyle(OrloColors.text)
                 .frame(width: QueueLayout.estimate, alignment: .trailing)
 
             Text(viewModel.displayGain(for: item))
-                .font(.callout.weight(.medium))
+                .font(.system(size: 12, weight: .semibold))
+                .monospacedDigit()
                 .foregroundStyle(gainColor)
                 .frame(width: QueueLayout.gain, alignment: .trailing)
 
@@ -49,17 +61,23 @@ struct FileRow: View {
                 viewModel.removeItem(item)
             } label: {
                 Image(systemName: "trash")
+                    .font(.system(size: 13))
+                    .foregroundStyle(OrloColors.text3)
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.plain)
             .disabled(viewModel.isConverting)
             .frame(width: QueueLayout.action, alignment: .center)
         }
-        .padding(.vertical, 4)
-        .padding(.horizontal, 8)
+        .padding(.vertical, 7)
+        .padding(.horizontal, 10)
         .frame(height: 48)
         .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(isSelected ? OrloColors.accent.opacity(0.25) : Color.clear)
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(isSelected ? OrloColors.accent.opacity(0.14) : Color.clear)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .stroke(isSelected ? OrloColors.lineStrong : Color.clear, lineWidth: 1)
         )
         .contentShape(Rectangle())
         .onTapGesture {
@@ -69,13 +87,13 @@ struct FileRow: View {
 
     private var gainColor: Color {
         if case .success = item.status {
-            return .green
+            return OrloColors.good
         }
-        return .secondary
+        return OrloColors.text3
     }
 }
 
-/// Compact status representation for a queue row.
+/// Compact status representation with a glowing state dot.
 struct StatusIndicator: View {
     let status: FileConversionStatus
     let currentLanguage: AppLanguage
@@ -83,30 +101,26 @@ struct StatusIndicator: View {
     var body: some View {
         switch status {
         case .pending:
-            label("clock", L10n.text("status.pending", language: currentLanguage), .secondary)
+            dotLabel(OrloColors.text3, L10n.text("status.pending", language: currentLanguage), glow: false)
         case .processing:
-            HStack(spacing: 6) {
-                ProgressView()
-                    .controlSize(.small)
-                Text(L10n.text("status.processing", language: currentLanguage))
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-            }
+            dotLabel(OrloColors.warn, L10n.text("status.processing", language: currentLanguage), glow: true)
         case .success:
-            label("checkmark.circle.fill", L10n.text("status.success", language: currentLanguage), .green)
+            dotLabel(OrloColors.good, L10n.text("status.success", language: currentLanguage), glow: true)
         case .failure(let message):
-            label("exclamationmark.triangle.fill", message, .red, lineLimit: 2)
+            dotLabel(OrloColors.bad, message, glow: true, lineLimit: 2)
         }
     }
 
-    private func label(_ symbol: String, _ text: String, _ color: Color, lineLimit: Int = 1) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: symbol)
-                .font(.caption)
+    private func dotLabel(_ color: Color, _ text: String, glow: Bool, lineLimit: Int = 1) -> some View {
+        HStack(spacing: 7) {
+            Circle()
+                .fill(color)
+                .frame(width: 7, height: 7)
+                .shadow(color: glow ? color.opacity(0.8) : .clear, radius: 4)
             Text(text)
-                .font(.caption)
+                .font(.system(size: 12))
+                .foregroundStyle(color)
                 .lineLimit(lineLimit)
         }
-        .foregroundStyle(color)
     }
 }
