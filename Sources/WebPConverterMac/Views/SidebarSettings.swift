@@ -24,6 +24,7 @@ struct SidebarSettings: View {
 
     @State private var isAddingPreset = false
     @State private var isColorHelpPresented = false
+    @State private var isSharpeningHelpPresented = false
 
     var body: some View {
         LiquidGlassCard(cornerRadius: 18, padding: 0) {
@@ -40,6 +41,10 @@ struct SidebarSettings: View {
                         section(L10n.text("sidebar.section.color_metadata", language: currentLanguage)) {
                             colorField
                             metadataField
+                        }
+
+                        section(L10n.text("sidebar.section.finishing", language: currentLanguage)) {
+                            sharpeningField
                         }
 
                         section(L10n.text("sidebar.section.naming", language: currentLanguage)) {
@@ -165,6 +170,24 @@ struct SidebarSettings: View {
                 options: ColorProfile.allCases.map { ($0, $0.localizedTitle) }
             ) {
                 viewModel.updateColorProfile($0)
+            }
+        }
+    }
+
+    // MARK: Accentuation
+
+    private var sharpeningField: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            fieldLabel(
+                L10n.text("settings.sharpening.label", language: currentLanguage),
+                help: L10n.text("settings.sharpening.help", language: currentLanguage),
+                isPresented: $isSharpeningHelpPresented
+            )
+            OrloDropdown(
+                selection: viewModel.settings.sharpening,
+                options: SharpeningLevel.allCases.map { ($0, $0.localizedTitle) }
+            ) {
+                viewModel.updateSharpening($0)
             }
         }
     }

@@ -52,7 +52,8 @@ struct ImageConversionService: Sendable {
             throw ConversionError.unableToReadImage
         }
         let output = Self.outputColorSpace(for: settings.colorProfile, decoded: decoded)
-        guard let rendered = Self.render(decoded, to: targetSize, in: output.space) else {
+        guard let resized = Self.render(decoded, to: targetSize, in: output.space),
+              let rendered = Sharpener.sharpen(resized, level: settings.sharpening, in: output.space) else {
             throw ConversionError.unableToRender
         }
 

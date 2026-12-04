@@ -151,6 +151,25 @@ enum ColorProfile: String, CaseIterable, Identifiable, Codable, Sendable {
     }
 }
 
+/// Output sharpening applied after resizing (downscaling softens detail).
+enum SharpeningLevel: String, CaseIterable, Identifiable, Codable, Sendable {
+    case none
+    case light
+    case standard
+    case strong
+
+    var id: String { rawValue }
+
+    var localizedTitle: String {
+        switch self {
+        case .none: return L10n.text("sharpening.none")
+        case .light: return L10n.text("sharpening.light")
+        case .standard: return L10n.text("sharpening.standard")
+        case .strong: return L10n.text("sharpening.strong")
+        }
+    }
+}
+
 /// Which metadata the WebP output keeps.
 enum MetadataPolicy: String, CaseIterable, Identifiable, Codable, Sendable {
     /// Nothing at all — the lightest file.
@@ -196,6 +215,7 @@ struct ConversionSettings: Sendable {
     var metadataPolicy: MetadataPolicy = .none
     var suffixMode: SuffixMode = .none
     var colorProfile: ColorProfile = .sRGB
+    var sharpening: SharpeningLevel = .none
     var selectedPresetName: String?
 }
 
@@ -207,6 +227,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
     var metadataPolicy: MetadataPolicy
     var suffixMode: SuffixMode
     var colorProfile: ColorProfile
+    var sharpening: SharpeningLevel
     var isSystemPreset: Bool
 
     init(
@@ -217,6 +238,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         metadataPolicy: MetadataPolicy = .none,
         suffixMode: SuffixMode = .none,
         colorProfile: ColorProfile = .sRGB,
+        sharpening: SharpeningLevel = .none,
         isSystemPreset: Bool = false
     ) {
         self.id = id
@@ -226,6 +248,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         self.metadataPolicy = metadataPolicy
         self.suffixMode = suffixMode
         self.colorProfile = colorProfile
+        self.sharpening = sharpening
         self.isSystemPreset = isSystemPreset
     }
 
@@ -237,7 +260,8 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
             resizeSettings: settings.resizeSettings,
             metadataPolicy: settings.metadataPolicy,
             suffixMode: settings.suffixMode,
-            colorProfile: settings.colorProfile
+            colorProfile: settings.colorProfile,
+            sharpening: settings.sharpening
         )
     }
 
@@ -248,6 +272,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         settings.metadataPolicy = metadataPolicy
         settings.suffixMode = suffixMode
         settings.colorProfile = colorProfile
+        settings.sharpening = sharpening
         settings.selectedPresetName = name
     }
 
@@ -258,6 +283,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
             && metadataPolicy == settings.metadataPolicy
             && suffixMode == settings.suffixMode
             && colorProfile == settings.colorProfile
+            && sharpening == settings.sharpening
     }
 
     var localizedDisplayName: String {
@@ -284,6 +310,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         case removeMetadata // legacy Bool, read only
         case suffixMode
         case colorProfile
+        case sharpening
         case isSystemPreset
     }
 
@@ -302,6 +329,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         }
         suffixMode = try container.decodeIfPresent(SuffixMode.self, forKey: .suffixMode) ?? .none
         colorProfile = try container.decodeIfPresent(ColorProfile.self, forKey: .colorProfile) ?? .sRGB
+        sharpening = try container.decodeIfPresent(SharpeningLevel.self, forKey: .sharpening) ?? .none
         isSystemPreset = try container.decodeIfPresent(Bool.self, forKey: .isSystemPreset) ?? false
     }
 
@@ -314,6 +342,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         try container.encode(metadataPolicy, forKey: .metadataPolicy)
         try container.encode(suffixMode, forKey: .suffixMode)
         try container.encode(colorProfile, forKey: .colorProfile)
+        try container.encode(sharpening, forKey: .sharpening)
         try container.encode(isSystemPreset, forKey: .isSystemPreset)
     }
 }

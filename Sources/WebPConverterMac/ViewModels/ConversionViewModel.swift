@@ -359,6 +359,13 @@ final class ConversionViewModel: ObservableObject {
         refreshSelectedPreset()
     }
 
+    func updateSharpening(_ sharpening: SharpeningLevel) {
+        var updated = settings
+        updated.sharpening = sharpening
+        settings = updated
+        refreshSelectedPreset()
+    }
+
     func updateSuffixMode(_ suffixMode: SuffixMode) {
         var updated = settings
         updated.suffixMode = suffixMode

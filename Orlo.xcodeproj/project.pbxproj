@@ -20,6 +20,7 @@
 		3669895610A872E3F1A9727B /* PreviewComparatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACD8CC4E529DC3FAB0816B74 /* PreviewComparatorView.swift */; };
 		3C5DF927567533857ED317B9 /* FileThumbnail.swift in Sources */ = {isa = PBXBuildFile; fileRef = C911F70CB3669F0757CF4332 /* FileThumbnail.swift */; };
 		6E745AFE82BC7DCB845F5BA2 /* FileRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90B253D18371E927B5629722 /* FileRow.swift */; };
+		7005E34925E764759190CFDD /* Sharpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 745FF8AF64C8672E0A38C861 /* Sharpener.swift */; };
 		7A09614F2C9211A75F34726B /* MetadataWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 005560A88061C1831D96A328 /* MetadataWriter.swift */; };
 		8842A2D83A6364B921E9144E /* WebPEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E54B64CCDAC6C5A1D0F983A4 /* WebPEncoder.swift */; };
 		89E806AD0FAE4BC91C3702BA /* WebPConverterMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F776C81BB0D44EA589EF3F83 /* WebPConverterMacApp.swift */; };
@@ -53,6 +54,7 @@
 		69C58AA00AE63E83C264E435 /* LanguageSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSelectionView.swift; sourceTree = "<group>"; };
 		69FF1292AC9DB176AB9076D3 /* Icon Orlo.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = "Icon Orlo.icon"; sourceTree = "<group>"; };
 		6B9057FE1E2043F18B75CC36 /* ThumbnailLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThumbnailLoader.swift; sourceTree = "<group>"; };
+		745FF8AF64C8672E0A38C861 /* Sharpener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sharpener.swift; sourceTree = "<group>"; };
 		798968035E727F21C88B6BAC /* AppKitCommitTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppKitCommitTextField.swift; sourceTree = "<group>"; };
 		7A8CCD27FC4D4D241A7B61F1 /* SidebarSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarSettings.swift; sourceTree = "<group>"; };
 		90B253D18371E927B5629722 /* FileRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileRow.swift; sourceTree = "<group>"; };
@@ -213,6 +215,7 @@
 				B5D33CBA987B3E1E65562D9E /* ImageConversionService.swift */,
 				005560A88061C1831D96A328 /* MetadataWriter.swift */,
 				0E55A581CA34976C05198E84 /* NSItemProvider+Async.swift */,
+				745FF8AF64C8672E0A38C861 /* Sharpener.swift */,
 				6B9057FE1E2043F18B75CC36 /* ThumbnailLoader.swift */,
 				E54B64CCDAC6C5A1D0F983A4 /* WebPEncoder.swift */,
 			);
@@ -321,6 +324,7 @@
 				16AF6373D53EAB071FE9AF46 /* OrloComponents.swift in Sources */,
 				EE90F55747CAD87663298332 /* OrloDesign.swift in Sources */,
 				3669895610A872E3F1A9727B /* PreviewComparatorView.swift in Sources */,
+				7005E34925E764759190CFDD /* Sharpener.swift in Sources */,
 				CF62288F80B07F57E2C95419 /* SidebarSettings.swift in Sources */,
 				D627F9C09A67DA0FEF2CEAEB /* ThumbnailLoader.swift in Sources */,
 				89E806AD0FAE4BC91C3702BA /* WebPConverterMacApp.swift in Sources */,
