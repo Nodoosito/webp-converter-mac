@@ -167,7 +167,7 @@ struct ContentView: View {
                     Text(L10n.text("settings.version", language: currentLanguage))
                         .foregroundStyle(OrloColors.text2)
                     Spacer()
-                    Text("\(AppInfo.version) (\(AppInfo.build))")
+                    Text(verbatim: "\(AppInfo.version) (\(AppInfo.build))")
                         .foregroundStyle(OrloColors.text)
                         .monospacedDigit()
                 }
