@@ -144,7 +144,7 @@ final class ConversionTests: ConversionTestCase {
         let source = try writeFixture(makeImage(width: 320, height: 240), name: "geo", type: .jpeg,
                                       properties: photographerMetadata)
 
-        let result = try convert(source) { $0.removeMetadata = false }
+        let result = try convert(source) { $0.metadataPolicy = .all }
         let output = try readBack(result.url)
 
         let tiff = output.properties[kCGImagePropertyTIFFDictionary] as? [CFString: Any]
@@ -156,28 +156,5 @@ final class ConversionTests: ConversionTestCase {
         if let width = exif?[kCGImagePropertyExifPixelXDimension] as? Int {
             XCTAssertEqual(width, 320, "EXIF dimensions must describe the output, not a placeholder")
         }
-    }
-
-    // MARK: - Helpers
-
-    private var photographerMetadata: [CFString: Any] {
-        [
-            kCGImagePropertyTIFFDictionary: [
-                kCGImagePropertyTIFFArtist: "Jane Doe",
-                kCGImagePropertyTIFFCopyright: "© Jane Doe",
-                kCGImagePropertyTIFFMake: "Canon",
-                kCGImagePropertyTIFFModel: "EOS R5"
-            ],
-            kCGImagePropertyExifDictionary: [
-                kCGImagePropertyExifDateTimeOriginal: "2026:05:01 10:00:00",
-                kCGImagePropertyExifBodySerialNumber: "SN123456"
-            ],
-            kCGImagePropertyGPSDictionary: [
-                kCGImagePropertyGPSLatitude: 48.85,
-                kCGImagePropertyGPSLatitudeRef: "N",
-                kCGImagePropertyGPSLongitude: 2.35,
-                kCGImagePropertyGPSLongitudeRef: "E"
-            ]
-        ]
     }
 }

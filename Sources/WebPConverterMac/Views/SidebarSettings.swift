@@ -172,20 +172,18 @@ struct SidebarSettings: View {
     // MARK: Métadonnées
 
     private var metadataField: some View {
-        HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: 9) {
             fieldLabel(
                 L10n.text("settings.metadata.label", language: currentLanguage),
                 help: L10n.text("settings.metadata.help", language: currentLanguage),
                 isPresented: $isMetadataHelpPresented
             )
-            Spacer()
-            Toggle("", isOn: Binding(
-                get: { viewModel.settings.removeMetadata },
-                set: { viewModel.updateRemoveMetadata($0) }
-            ))
-            .labelsHidden()
-            .toggleStyle(.switch)
-            .tint(OrloColors.accentDeep)
+            OrloDropdown(
+                selection: viewModel.settings.metadataPolicy,
+                options: MetadataPolicy.allCases.map { ($0, $0.localizedTitle) }
+            ) {
+                viewModel.updateMetadataPolicy($0)
+            }
         }
     }
 

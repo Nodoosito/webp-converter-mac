@@ -345,9 +345,9 @@ final class ConversionViewModel: ObservableObject {
         refreshSelectedPreset()
     }
 
-    func updateRemoveMetadata(_ removeMetadata: Bool) {
+    func updateMetadataPolicy(_ policy: MetadataPolicy) {
         var updated = settings
-        updated.removeMetadata = removeMetadata
+        updated.metadataPolicy = policy
         settings = updated
         refreshSelectedPreset()
     }

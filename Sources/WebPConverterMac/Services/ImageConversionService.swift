@@ -56,9 +56,12 @@ struct ImageConversionService: Sendable {
             throw ConversionError.unableToRender
         }
 
-        let metadata = settings.removeMetadata
-            ? nil
-            : MetadataWriter.payload(from: source, properties: properties, outputSize: targetSize)
+        let metadata = MetadataWriter.payload(
+            from: source,
+            properties: properties,
+            outputSize: targetSize,
+            policy: settings.metadataPolicy
+        )
 
         let data = try WebPEncoder.encode(
             rendered,

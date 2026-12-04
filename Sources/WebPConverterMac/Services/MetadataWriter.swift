@@ -3,10 +3,11 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-/// Builds the EXIF and XMP payloads embedded in the WebP output.
+/// Builds the EXIF and XMP payloads embedded in the WebP output, filtered by
+/// the chosen `MetadataPolicy`.
 ///
 /// The converted pixels are already upright and possibly resized, so the
-/// orientation and pixel-dimension tags of the source are rewritten to match.
+/// orientation and pixel-dimension tags are rewritten to match the output.
 enum MetadataWriter {
     struct Payload {
         var exif: Data?
@@ -16,59 +17,132 @@ enum MetadataWriter {
     static func payload(
         from source: CGImageSource,
         properties: [CFString: Any],
-        outputSize: CGSize
-    ) -> Payload {
-        Payload(
-            exif: exifPayload(from: properties, outputSize: outputSize),
-            xmp: xmpPayload(from: source)
+        outputSize: CGSize,
+        policy: MetadataPolicy
+    ) -> Payload? {
+        guard policy != .none else { return nil }
+        return Payload(
+            exif: exifPayload(from: exifProperties(properties, policy: policy), outputSize: outputSize),
+            xmp: xmpPayload(from: source, policy: policy)
         )
     }
 
-    // MARK: XMP
+    // MARK: - Policy filtering
 
-    private static let staleXMPPaths = [
-        "tiff:Orientation",
-        "tiff:ImageWidth",
-        "tiff:ImageLength",
-        "exif:PixelXDimension",
-        "exif:PixelYDimension"
+    private static let serialNumberKeys: [CFString] = [
+        kCGImagePropertyExifBodySerialNumber,
+        kCGImagePropertyExifLensSerialNumber
     ]
 
-    static func xmpPayload(from source: CGImageSource) -> Data? {
-        guard let metadata = CGImageSourceCopyMetadataAtIndex(source, 0, nil),
-              let mutable = CGImageMetadataCreateMutableCopy(metadata) else {
-            return nil
+    /// TIFF / EXIF / GPS dictionaries kept for `policy`.
+    static func exifProperties(_ properties: [CFString: Any], policy: MetadataPolicy) -> [CFString: Any] {
+        let tiff = properties[kCGImagePropertyTIFFDictionary] as? [CFString: Any]
+        var kept: [CFString: Any] = [:]
+
+        switch policy {
+        case .none:
+            break
+        case .copyrightOnly:
+            let rights = tiff?.filter { $0.key == kCGImagePropertyTIFFArtist || $0.key == kCGImagePropertyTIFFCopyright }
+            if let rights, !rights.isEmpty {
+                kept[kCGImagePropertyTIFFDictionary] = rights
+            }
+        case .allButLocation, .all:
+            if let tiff {
+                kept[kCGImagePropertyTIFFDictionary] = tiff
+            }
+            if var exif = properties[kCGImagePropertyExifDictionary] as? [CFString: Any] {
+                if policy == .allButLocation {
+                    serialNumberKeys.forEach { exif[$0] = nil }
+                }
+                kept[kCGImagePropertyExifDictionary] = exif
+            }
+            if policy == .all, let gps = properties[kCGImagePropertyGPSDictionary] {
+                kept[kCGImagePropertyGPSDictionary] = gps
+            }
         }
-        for path in staleXMPPaths {
-            CGImageMetadataRemoveTagWithPath(mutable, nil, path as CFString)
-        }
-        guard let tags = CGImageMetadataCopyTags(mutable) as? [CGImageMetadataTag], !tags.isEmpty else {
-            return nil
-        }
-        return CGImageMetadataCreateXMPData(mutable, nil) as Data?
+        return kept
     }
 
-    // MARK: EXIF
+    /// XMP paths kept by "copyright and author".
+    private static let copyrightPaths: Set<String> = [
+        "dc:rights", "dc:creator",
+        "xmpRights:Marked", "xmpRights:WebStatement", "xmpRights:UsageTerms", "xmpRights:Owner",
+        "photoshop:Credit", "photoshop:Source", "photoshop:AuthorsPosition",
+        "Iptc4xmpCore:CreatorContactInfo",
+        "tiff:Artist", "tiff:Copyright"
+    ]
+
+    /// Namespaces ImageIO mirrors from EXIF into XMP; the EXIF chunk already
+    /// carries them, so writing them twice would only add weight.
+    private static let exifMirrorNamespaces: Set<String> = ["exif", "exifEX", "tiff"]
+
+    /// Serial numbers that can identify the photographer's gear.
+    private static let serialNumberPaths: Set<String> = [
+        "exifEX:BodySerialNumber", "exifEX:LensSerialNumber", "aux:SerialNumber", "aux:LensSerialNumber"
+    ]
+
+    static func keepsXMPTag(prefix: String, name: String, policy: MetadataPolicy) -> Bool {
+        let path = "\(prefix):\(name)"
+        switch policy {
+        case .none:
+            return false
+        case .copyrightOnly:
+            return copyrightPaths.contains(path)
+        case .allButLocation:
+            return !exifMirrorNamespaces.contains(prefix) && !serialNumberPaths.contains(path)
+        case .all:
+            return !exifMirrorNamespaces.contains(prefix)
+        }
+    }
+
+    // MARK: - XMP
+
+    static func xmpPayload(from source: CGImageSource, policy: MetadataPolicy) -> Data? {
+        guard let metadata = CGImageSourceCopyMetadataAtIndex(source, 0, nil),
+              let tags = CGImageMetadataCopyTags(metadata) as? [CGImageMetadataTag] else {
+            return nil
+        }
+
+        let output = CGImageMetadataCreateMutable()
+        var keptCount = 0
+        for tag in tags {
+            guard let prefix = CGImageMetadataTagCopyPrefix(tag) as String?,
+                  let name = CGImageMetadataTagCopyName(tag) as String?,
+                  keepsXMPTag(prefix: prefix, name: name, policy: policy) else {
+                continue
+            }
+            if let namespace = CGImageMetadataTagCopyNamespace(tag) {
+                // Required for namespaces ImageIO does not predefine.
+                CGImageMetadataRegisterNamespaceForPrefix(output, namespace, prefix as CFString, nil)
+            }
+            if CGImageMetadataSetTagWithPath(output, nil, "\(prefix):\(name)" as CFString, tag) {
+                keptCount += 1
+            }
+        }
+
+        guard keptCount > 0 else { return nil }
+        return CGImageMetadataCreateXMPData(output, nil) as Data?
+    }
+
+    // MARK: - EXIF
 
     /// WebP's EXIF chunk holds a raw TIFF-structured EXIF block. ImageIO has no
     /// API that returns one directly, so we let it write a 1×1 JPEG carrying the
     /// dictionaries and lift the payload out of its APP1 "Exif" segment.
-    static func exifPayload(from properties: [CFString: Any], outputSize: CGSize) -> Data? {
-        var exifProperties: [CFString: Any] = [:]
+    static func exifPayload(from dictionaries: [CFString: Any], outputSize: CGSize) -> Data? {
+        guard !dictionaries.isEmpty else { return nil }
+        var exifProperties = dictionaries
 
-        if var tiff = properties[kCGImagePropertyTIFFDictionary] as? [CFString: Any] {
+        if var tiff = exifProperties[kCGImagePropertyTIFFDictionary] as? [CFString: Any] {
             tiff[kCGImagePropertyTIFFOrientation] = 1
             exifProperties[kCGImagePropertyTIFFDictionary] = tiff
         }
-        if var exif = properties[kCGImagePropertyExifDictionary] as? [CFString: Any] {
+        if var exif = exifProperties[kCGImagePropertyExifDictionary] as? [CFString: Any] {
             exif[kCGImagePropertyExifPixelXDimension] = Int(outputSize.width)
             exif[kCGImagePropertyExifPixelYDimension] = Int(outputSize.height)
             exifProperties[kCGImagePropertyExifDictionary] = exif
         }
-        if let gps = properties[kCGImagePropertyGPSDictionary] {
-            exifProperties[kCGImagePropertyGPSDictionary] = gps
-        }
-        guard !exifProperties.isEmpty else { return nil }
         exifProperties[kCGImagePropertyOrientation] = 1
 
         let jpeg = NSMutableData()
@@ -89,6 +163,39 @@ enum MetadataWriter {
             width: Int(outputSize.width),
             height: Int(outputSize.height)
         )
+    }
+
+    private static func onePixelImage() -> CGImage? {
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(
+                data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 0,
+                space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+              ) else { return nil }
+        return context.makeImage()
+    }
+
+    /// Walks the JPEG markers up to the start of scan and returns the bytes of
+    /// the first APP1 segment that starts with the "Exif\0\0" signature.
+    private static func app1ExifPayload(in jpeg: Data) -> Data? {
+        let bytes = [UInt8](jpeg)
+        let signature: [UInt8] = [0x45, 0x78, 0x69, 0x66, 0x00, 0x00]
+        var index = 2 // after SOI (FF D8)
+
+        while index + 4 <= bytes.count, bytes[index] == 0xFF {
+            let marker = bytes[index + 1]
+            if marker == 0xDA || marker == 0xD9 { break } // start of scan / end of image
+            let length = Int(bytes[index + 2]) << 8 | Int(bytes[index + 3])
+            let start = index + 4
+            let end = index + 2 + length
+            guard length >= 2, end <= bytes.count else { break }
+
+            if marker == 0xE1, end - start > signature.count,
+               Array(bytes[start..<(start + signature.count)]) == signature {
+                return Data(bytes[(start + signature.count)..<end])
+            }
+            index = end
+        }
+        return nil
     }
 
     /// Rewrites the EXIF PixelXDimension / PixelYDimension entries of a
@@ -141,38 +248,5 @@ enum MetadataWriter {
             }
         }
         return Data(bytes)
-    }
-
-    private static func onePixelImage() -> CGImage? {
-        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
-              let context = CGContext(
-                data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 0,
-                space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
-              ) else { return nil }
-        return context.makeImage()
-    }
-
-    /// Walks the JPEG markers up to the start of scan and returns the bytes of
-    /// the first APP1 segment that starts with the "Exif\0\0" signature.
-    private static func app1ExifPayload(in jpeg: Data) -> Data? {
-        let bytes = [UInt8](jpeg)
-        let signature: [UInt8] = [0x45, 0x78, 0x69, 0x66, 0x00, 0x00]
-        var index = 2 // after SOI (FF D8)
-
-        while index + 4 <= bytes.count, bytes[index] == 0xFF {
-            let marker = bytes[index + 1]
-            if marker == 0xDA || marker == 0xD9 { break } // start of scan / end of image
-            let length = Int(bytes[index + 2]) << 8 | Int(bytes[index + 3])
-            let start = index + 4
-            let end = index + 2 + length
-            guard length >= 2, end <= bytes.count else { break }
-
-            if marker == 0xE1, end - start > signature.count,
-               Array(bytes[start..<(start + signature.count)]) == signature {
-                return Data(bytes[(start + signature.count)..<end])
-            }
-            index = end
-        }
-        return nil
     }
 }

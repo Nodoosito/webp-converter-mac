@@ -65,7 +65,7 @@ struct ConversionPresetStore {
             name: defaultPresetName,
             quality: 0.8,
             resizeSettings: ResizeSettings(mode: .original, percentage: 100, width: 1920, height: 1080, keepAspectRatio: true),
-            removeMetadata: true,
+            metadataPolicy: .none,
             suffixMode: .none,
             isSystemPreset: true
         ),
@@ -73,7 +73,7 @@ struct ConversionPresetStore {
             name: wordpressThumbnailPresetName,
             quality: 0.75,
             resizeSettings: ResizeSettings(mode: .width, percentage: 100, width: 150, height: 150, keepAspectRatio: true),
-            removeMetadata: true,
+            metadataPolicy: .none,
             suffixMode: .none,
             isSystemPreset: true
         ),
@@ -81,7 +81,7 @@ struct ConversionPresetStore {
             name: webBannerPresetName,
             quality: 0.82,
             resizeSettings: ResizeSettings(mode: .width, percentage: 100, width: 1600, height: 900, keepAspectRatio: true),
-            removeMetadata: true,
+            metadataPolicy: .none,
             suffixMode: .none,
             isSystemPreset: true
         )

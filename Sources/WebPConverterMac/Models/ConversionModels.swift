@@ -151,6 +151,29 @@ enum ColorProfile: String, CaseIterable, Identifiable, Codable, Sendable {
     }
 }
 
+/// Which metadata the WebP output keeps.
+enum MetadataPolicy: String, CaseIterable, Identifiable, Codable, Sendable {
+    /// Nothing at all — the lightest file.
+    case none
+    /// Author and copyright only (EXIF Artist/Copyright, IPTC/XMP rights & credits).
+    case copyrightOnly
+    /// Everything except GPS position and camera/lens serial numbers.
+    case allButLocation
+    /// Everything the source carries.
+    case all
+
+    var id: String { rawValue }
+
+    var localizedTitle: String {
+        switch self {
+        case .none: return L10n.text("metadata.none")
+        case .copyrightOnly: return L10n.text("metadata.copyright_only")
+        case .allButLocation: return L10n.text("metadata.all_but_location")
+        case .all: return L10n.text("metadata.all")
+        }
+    }
+}
+
 extension ResizeSettings {
     /// Compares only the values the current mode actually uses, so a width
     /// typed earlier does not make "Original size" look like a different setting.
@@ -170,7 +193,7 @@ struct ConversionSettings: Sendable {
     var quality: Double = 0.8
     var resizeSettings = ResizeSettings()
     var outputFolder: URL?
-    var removeMetadata: Bool = true
+    var metadataPolicy: MetadataPolicy = .none
     var suffixMode: SuffixMode = .none
     var colorProfile: ColorProfile = .sRGB
     var selectedPresetName: String?
@@ -181,7 +204,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
     var name: String
     var quality: Double
     var resizeSettings: ResizeSettings
-    var removeMetadata: Bool
+    var metadataPolicy: MetadataPolicy
     var suffixMode: SuffixMode
     var colorProfile: ColorProfile
     var isSystemPreset: Bool
@@ -191,7 +214,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         name: String,
         quality: Double,
         resizeSettings: ResizeSettings,
-        removeMetadata: Bool = true,
+        metadataPolicy: MetadataPolicy = .none,
         suffixMode: SuffixMode = .none,
         colorProfile: ColorProfile = .sRGB,
         isSystemPreset: Bool = false
@@ -200,7 +223,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         self.name = name
         self.quality = quality
         self.resizeSettings = resizeSettings
-        self.removeMetadata = removeMetadata
+        self.metadataPolicy = metadataPolicy
         self.suffixMode = suffixMode
         self.colorProfile = colorProfile
         self.isSystemPreset = isSystemPreset
@@ -212,7 +235,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
             name: name,
             quality: settings.quality,
             resizeSettings: settings.resizeSettings,
-            removeMetadata: settings.removeMetadata,
+            metadataPolicy: settings.metadataPolicy,
             suffixMode: settings.suffixMode,
             colorProfile: settings.colorProfile
         )
@@ -222,7 +245,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
     func apply(to settings: inout ConversionSettings) {
         settings.quality = quality
         settings.resizeSettings = resizeSettings
-        settings.removeMetadata = removeMetadata
+        settings.metadataPolicy = metadataPolicy
         settings.suffixMode = suffixMode
         settings.colorProfile = colorProfile
         settings.selectedPresetName = name
@@ -232,7 +255,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
     func matches(_ settings: ConversionSettings) -> Bool {
         quality == settings.quality
             && resizeSettings.isEquivalent(to: settings.resizeSettings)
-            && removeMetadata == settings.removeMetadata
+            && metadataPolicy == settings.metadataPolicy
             && suffixMode == settings.suffixMode
             && colorProfile == settings.colorProfile
     }
@@ -257,7 +280,8 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         case name
         case quality
         case resizeSettings
-        case removeMetadata
+        case metadataPolicy
+        case removeMetadata // legacy Bool, read only
         case suffixMode
         case colorProfile
         case isSystemPreset
@@ -269,7 +293,13 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         name = try container.decode(String.self, forKey: .name)
         quality = try container.decode(Double.self, forKey: .quality)
         resizeSettings = try container.decode(ResizeSettings.self, forKey: .resizeSettings)
-        removeMetadata = try container.decodeIfPresent(Bool.self, forKey: .removeMetadata) ?? true
+        if let policy = try container.decodeIfPresent(MetadataPolicy.self, forKey: .metadataPolicy) {
+            metadataPolicy = policy
+        } else {
+            // Presets saved before metadata policies stored a single Bool.
+            let removeMetadata = try container.decodeIfPresent(Bool.self, forKey: .removeMetadata) ?? true
+            metadataPolicy = removeMetadata ? .none : .all
+        }
         suffixMode = try container.decodeIfPresent(SuffixMode.self, forKey: .suffixMode) ?? .none
         colorProfile = try container.decodeIfPresent(ColorProfile.self, forKey: .colorProfile) ?? .sRGB
         isSystemPreset = try container.decodeIfPresent(Bool.self, forKey: .isSystemPreset) ?? false
@@ -281,7 +311,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         try container.encode(name, forKey: .name)
         try container.encode(quality, forKey: .quality)
         try container.encode(resizeSettings, forKey: .resizeSettings)
-        try container.encode(removeMetadata, forKey: .removeMetadata)
+        try container.encode(metadataPolicy, forKey: .metadataPolicy)
         try container.encode(suffixMode, forKey: .suffixMode)
         try container.encode(colorProfile, forKey: .colorProfile)
         try container.encode(isSystemPreset, forKey: .isSystemPreset)

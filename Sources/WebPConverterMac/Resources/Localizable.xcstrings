@@ -475,6 +475,70 @@
         }
       }
     },
+    "metadata.all" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep all"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout conserver"
+          }
+        }
+      }
+    },
+    "metadata.all_but_location" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All but GPS & serial numbers"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout sauf GPS et n° de série"
+          }
+        }
+      }
+    },
+    "metadata.copyright_only" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copyright & author"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copyright et auteur"
+          }
+        }
+      }
+    },
+    "metadata.none" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove all"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout retirer"
+          }
+        }
+      }
+    },
     "preset.default" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1016,35 +1080,33 @@
       }
     },
     "settings.metadata.help" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Removes technical data (EXIF, GPS, camera settings) to reduce file size and protect your photo privacy."
+            "value" : "Remove all: lightest file. Copyright & author: signs your photos (author, copyright, IPTC credits) without revealing anything else. All but GPS & serial numbers: keeps shooting data, but not your location or your gear’s serial numbers. Keep all: copies every metadata field."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprime les données techniques (EXIF, GPS, réglages boîtier) pour alléger le fichier et protéger la confidentialité de vos prises de vue."
+            "value" : "Tout retirer : fichier le plus léger. Copyright et auteur : signe vos photos (auteur, copyright, crédits IPTC) sans rien révéler d’autre. Tout sauf GPS et n° de série : garde les réglages de prise de vue, mais pas votre position ni les numéros de série de votre matériel. Tout conserver : copie toutes les métadonnées."
           }
         }
       }
     },
     "settings.metadata.label" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove metadata"
+            "value" : "Metadata"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer les métadonnées"
+            "value" : "Métadonnées"
           }
         }
       }

@@ -32,6 +32,49 @@ class ConversionTestCase: XCTestCase {
         return (result.outputURL, result.outputSize)
     }
 
+    /// A realistic set of photographer metadata: author/copyright, camera,
+    /// capture date, serial number, GPS position and IPTC rights.
+    var photographerMetadata: [CFString: Any] {
+        [
+            kCGImagePropertyTIFFDictionary: [
+                kCGImagePropertyTIFFArtist: "Jane Doe",
+                kCGImagePropertyTIFFCopyright: "© Jane Doe",
+                kCGImagePropertyTIFFMake: "Canon",
+                kCGImagePropertyTIFFModel: "EOS R5"
+            ],
+            kCGImagePropertyExifDictionary: [
+                kCGImagePropertyExifDateTimeOriginal: "2026:05:01 10:00:00",
+                kCGImagePropertyExifBodySerialNumber: "SN123456"
+            ],
+            kCGImagePropertyGPSDictionary: [
+                kCGImagePropertyGPSLatitude: 48.85,
+                kCGImagePropertyGPSLatitudeRef: "N",
+                kCGImagePropertyGPSLongitude: 2.35,
+                kCGImagePropertyGPSLongitudeRef: "E"
+            ],
+            kCGImagePropertyIPTCDictionary: [
+                kCGImagePropertyIPTCCopyrightNotice: "© Jane Doe IPTC",
+                kCGImagePropertyIPTCByline: ["Jane Doe"],
+                kCGImagePropertyIPTCCredit: "Jane Doe Photography"
+            ]
+        ]
+    }
+
+    /// String value of an XMP tag in a produced file (first item for arrays).
+    func xmpValue(_ url: URL, _ path: String) -> String? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let metadata = CGImageSourceCopyMetadataAtIndex(source, 0, nil),
+              let tag = CGImageMetadataCopyTagWithPath(metadata, nil, path as CFString),
+              let value = CGImageMetadataTagCopyValue(tag) else {
+            return nil
+        }
+        if let string = value as? String { return string }
+        if let items = value as? [CGImageMetadataTag] {
+            return items.compactMap { CGImageMetadataTagCopyValue($0) as? String }.first
+        }
+        return nil
+    }
+
     func makeImage(
         width: Int,
         height: Int,
