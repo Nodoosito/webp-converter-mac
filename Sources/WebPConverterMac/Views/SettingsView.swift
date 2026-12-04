@@ -29,7 +29,10 @@ struct SettingsView: View {
                     Text(verbatim: "\(AppInfo.version) (\(AppInfo.build))")
                         .monospacedDigit()
                 }
-                Link(destination: AppInfo.privacyPolicyURL) {
+                Link(destination: AppInfo.supportURL(for: language)) {
+                    Label(t("settings.support"), systemImage: "questionmark.circle")
+                }
+                Link(destination: AppInfo.privacyPolicyURL(for: language)) {
                     Label(t("settings.privacy_policy"), systemImage: "lock.shield")
                 }
                 DisclosureGroup(t("settings.licenses")) {

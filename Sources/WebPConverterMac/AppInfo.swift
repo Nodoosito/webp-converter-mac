@@ -11,6 +11,17 @@ enum AppInfo {
     }
 
     /// Privacy policy shown in Settings and required by App Store Connect.
-    /// Unlisted page on the studio site; source text in docs/privacy-policy.md.
-    static let privacyPolicyURL = URL(string: "https://nodoo.studio/orlo/confidentialite")!
+    /// Unlisted pages on the studio site (source: nodoo.studio, src/pages/orlo/).
+    static func privacyPolicyURL(for language: AppLanguage) -> URL {
+        page(language == .fr ? "confidentialite" : "privacy")
+    }
+
+    /// Support page (contact and FAQ), also the App Store Connect support URL.
+    static func supportURL(for language: AppLanguage) -> URL {
+        page(language == .fr ? "assistance" : "support")
+    }
+
+    private static func page(_ slug: String) -> URL {
+        URL(string: "https://nodoo.studio/orlo/\(slug)/")!
+    }
 }

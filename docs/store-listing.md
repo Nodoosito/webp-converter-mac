@@ -112,8 +112,8 @@ Requires macOS 14 or later.
 
 ## À renseigner dans App Store Connect
 
-- **URL d’assistance** (obligatoire) : par ex. `https://nodoo.studio/orlo` (page à créer, avec un moyen de contact).
-- **URL de confidentialité** : `https://nodoo.studio/orlo/confidentialite` (texte dans `docs/privacy-policy.md`, e-mail de contact à compléter).
+- **URL d’assistance** (obligatoire) : FR `https://nodoo.studio/orlo/assistance/` · EN `https://nodoo.studio/orlo/support/`
+- **URL de confidentialité** : FR `https://nodoo.studio/orlo/confidentialite/` · EN `https://nodoo.studio/orlo/privacy/`
 - **Confidentialité de l’app** : « Aucune donnée collectée ».
 - **Captures** : `~/Desktop/Orlo - App Store/Français` et `/English`, dans l’ordre 01 → 04.
 
