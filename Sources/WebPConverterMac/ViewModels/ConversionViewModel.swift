@@ -13,6 +13,18 @@ final class ConversionViewModel: ObservableObject {
         let dimensions: CGSize?
     }
 
+    /// One file of a batch, as handed to the parallel conversion.
+    private struct ConversionJob: Sendable {
+        let id: UUID
+        let url: URL
+        let sequenceNumber: Int
+
+        struct Outcome: Sendable {
+            let id: UUID
+            let result: Result<(outputURL: URL, outputSize: Int64), Error>
+        }
+    }
+
     private struct LoadedPreview {
         let image: NSImage?
         let dimensions: CGSize?
@@ -472,57 +484,79 @@ final class ConversionViewModel: ObservableObject {
         for index in items.indices { items[index].status = .pending }
 
         // Numbered in the order shown in the queue, for the {n} token.
-        let itemsToConvert = sortedItems
+        let jobs = sortedItems.enumerated().map { index, item in
+            ConversionJob(id: item.id, url: item.inputURL, sequenceNumber: index + 1)
+        }
         var settingsSnapshot = settings
         settingsSnapshot.selectedPresetName = selectedPreset?.name
+        let snapshot = settingsSnapshot
         let conversionService = self.conversionService
+        let reserver = OutputNameReserver()
+        let total = jobs.count
+
+        // Runs off the main actor, in parallel, inside the task group.
+        let convert: @Sendable (ConversionJob) -> ConversionJob.Outcome = { job in
+            let result = Result {
+                try conversionService.convert(
+                    inputURL: job.url,
+                    settings: snapshot,
+                    outputFolder: outputFolder,
+                    sequenceNumber: job.sequenceNumber,
+                    batchSize: total,
+                    reserver: reserver
+                )
+            }
+            return ConversionJob.Outcome(id: job.id, result: result)
+        }
 
         conversionTask?.cancel()
-        conversionTask = Task { @MainActor [weak self, itemsToConvert, settingsSnapshot, outputFolder, conversionService] in
+        conversionTask = Task { [weak self] in
             guard let self else { return }
             defer { self.conversionTask = nil }
 
-            let total = itemsToConvert.count
-            var converted = 0
+            var pending = jobs.makeIterator()
+            var completed = 0
 
-            for (index, item) in itemsToConvert.enumerated() {
-                if Task.isCancelled {
-                    self.finishStoppedConversion()
-                    return
+            await withTaskGroup(of: ConversionJob.Outcome.self) { group in
+                // Start up to `maxConcurrentConversions` files…
+                for _ in 0..<Self.maxConcurrentConversions {
+                    guard !Task.isCancelled, let job = pending.next() else { break }
+                    self.updateStatus(.processing, for: job.id)
+                    group.addTask(priority: .userInitiated) { convert(job) }
                 }
 
-                self.updateStatus(.processing, for: item.id)
-                do {
-                    let result = try await Task.detached(priority: .userInitiated) {
-                        try conversionService.convert(
-                            inputURL: item.inputURL,
-                            settings: settingsSnapshot,
-                            outputFolder: outputFolder,
-                            sequenceNumber: index + 1,
-                            batchSize: total
-                        )
-                    }.value
-
-                    if Task.isCancelled {
-                        self.finishStoppedConversion()
-                        return
+                // …then start the next one each time a file finishes.
+                for await outcome in group {
+                    switch outcome.result {
+                    case .success(let output):
+                        self.updateStatus(.success(outputURL: output.outputURL, outputSize: output.outputSize), for: outcome.id)
+                    case .failure(let error):
+                        self.updateStatus(.failure(message: error.localizedDescription), for: outcome.id)
                     }
+                    completed += 1
+                    self.progress = Double(completed) / Double(max(total, 1))
 
-                    self.updateStatus(.success(outputURL: result.outputURL, outputSize: result.outputSize), for: item.id)
-                } catch is CancellationError {
-                    self.finishStoppedConversion()
-                    return
-                } catch {
-                    self.updateStatus(.failure(message: error.localizedDescription), for: item.id)
+                    if !Task.isCancelled, let job = pending.next() {
+                        self.updateStatus(.processing, for: job.id)
+                        group.addTask(priority: .userInitiated) { convert(job) }
+                    }
                 }
-
-                converted += 1
-                self.progress = Double(converted) / Double(max(total, 1))
             }
 
+            if Task.isCancelled {
+                // Files already converting finish; files not started stay pending.
+                self.finishStoppedConversion()
+                return
+            }
             self.isConverting = false
             self.showCompletionAlert = true
         }
+    }
+
+    /// Files converted at the same time: half the cores, at most 4 — a
+    /// developed RAW can take several hundred MB while it is being processed.
+    nonisolated static var maxConcurrentConversions: Int {
+        max(1, min(4, ProcessInfo.processInfo.activeProcessorCount / 2))
     }
 
     func formattedSize(_ bytes: Int64) -> String {

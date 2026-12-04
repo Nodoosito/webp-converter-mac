@@ -32,12 +32,15 @@ struct ImageConversionService: Sendable {
     /// - Parameters:
     ///   - sequenceNumber: 1-based position in the batch, for the `{n}` token.
     ///   - batchSize: number of files in the batch, for `{n}` zero padding.
+    ///   - reserver: shared by every conversion of a batch so parallel
+    ///     conversions never pick the same output name.
     func convert(
         inputURL: URL,
         settings: ConversionSettings,
         outputFolder: URL,
         sequenceNumber: Int = 1,
-        batchSize: Int = 1
+        batchSize: Int = 1,
+        reserver: OutputNameReserver = OutputNameReserver()
     ) throws -> (outputURL: URL, outputSize: Int64) {
         guard FileManager.default.fileExists(atPath: outputFolder.path) else {
             throw ConversionError.outputFolderUnavailable
@@ -93,7 +96,7 @@ struct ImageConversionService: Sendable {
                 batchSize: batchSize
             )
         )
-        let outputURL = FileService().uniqueOutputURL(forBaseName: baseName, in: outputFolder, pathExtension: "webp")
+        let outputURL = reserver.reserveURL(forBaseName: baseName, in: outputFolder, pathExtension: "webp")
         do {
             try data.write(to: outputURL, options: .withoutOverwriting)
         } catch {
