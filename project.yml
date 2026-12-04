@@ -51,6 +51,9 @@ targets:
         # (light/dark/tinted). Must match the file name, or the app ships iconless.
         ASSETCATALOG_COMPILER_APPICON_NAME: "Icon Orlo"
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
+        # Orlo blue (charte) as the app accent: selection, focus rings, controls —
+        # used by macOS whenever the user keeps the default "Multicolor" accent.
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         COMBINE_HIDPI_IMAGES: YES
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
         ENABLE_HARDENED_RUNTIME: YES

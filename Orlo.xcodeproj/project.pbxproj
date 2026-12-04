@@ -7,28 +7,28 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0810D93D7E17C518FD1AAC14 /* AppKitCommitTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 798968035E727F21C88B6BAC /* AppKitCommitTextField.swift */; };
-		1625CD321740DE07F33377B8 /* HeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1ED9615B16277838832189F /* HeaderView.swift */; };
 		16AF6373D53EAB071FE9AF46 /* OrloComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1068B906BA6027AFD057CE72 /* OrloComponents.swift */; };
 		19F5726583F6D698E5E88198 /* NSItemProvider+Async.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E55A581CA34976C05198E84 /* NSItemProvider+Async.swift */; };
 		1ACC7BD7B282B9DAE7ACD9FE /* Acknowledgements.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EE2201FB4D4CBFC715C3EAB /* Acknowledgements.swift */; };
 		1CDD4EA4D8EBAC65FB0D4850 /* ConversionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8E96055654E10D0B12CEAB2 /* ConversionViewModel.swift */; };
-		1EC90D1AB294B4F5978B6873 /* FileQueueView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF14E1F27074D8E3C2972998 /* FileQueueView.swift */; };
 		3082BCB59930FE08FB6423EB /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D41F708F81BD4C4CAE203603 /* ContentView.swift */; };
 		309B4682AD6682A3B66BD6B5 /* BeforeAfterSlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C7B173B34ACB5E11DF9A9AB /* BeforeAfterSlider.swift */; };
+		339807671BE75EB96088FB9C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E76A37E416D33B20CFEF1A53 /* Assets.xcassets */; };
 		365EC107684A7C3C5E0E226A /* ConversionPresetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E616FEA77AABDF5675B1F0E4 /* ConversionPresetStore.swift */; };
-		3669895610A872E3F1A9727B /* PreviewComparatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACD8CC4E529DC3FAB0816B74 /* PreviewComparatorView.swift */; };
+		36FCB01DD311FF74617F2844 /* ComparatorPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = C661305E6BEC4FA512D2CE51 /* ComparatorPane.swift */; };
 		3C5DF927567533857ED317B9 /* FileThumbnail.swift in Sources */ = {isa = PBXBuildFile; fileRef = C911F70CB3669F0757CF4332 /* FileThumbnail.swift */; };
-		6E745AFE82BC7DCB845F5BA2 /* FileRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90B253D18371E927B5629722 /* FileRow.swift */; };
+		465BD6D236D1395A7B083C3D /* QueueTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 194D426F472816051F053F79 /* QueueTable.swift */; };
 		7005E34925E764759190CFDD /* Sharpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 745FF8AF64C8672E0A38C861 /* Sharpener.swift */; };
 		7A09614F2C9211A75F34726B /* MetadataWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 005560A88061C1831D96A328 /* MetadataWriter.swift */; };
+		7ACA6B37B98D315B7034CC4D /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E2F7D86B727A41EA7983227 /* SettingsView.swift */; };
+		7BE5D7CD335E1B2449A0D52F /* InspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF7F49A7638C56986E2B5EFC /* InspectorView.swift */; };
 		8842A2D83A6364B921E9144E /* WebPEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E54B64CCDAC6C5A1D0F983A4 /* WebPEncoder.swift */; };
 		89E806AD0FAE4BC91C3702BA /* WebPConverterMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F776C81BB0D44EA589EF3F83 /* WebPConverterMacApp.swift */; };
 		95C0D639A29CDA011CA69B89 /* OutputNameReserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37E9F2962CC41E8CB9FBE958 /* OutputNameReserver.swift */; };
 		A56BD5A55B4280B1D64E590C /* ImageConversionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5D33CBA987B3E1E65562D9E /* ImageConversionService.swift */; };
+		A655A1A38F71F93CC0E64C23 /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F0771A061C69A3B59373A8D /* ActivityView.swift */; };
 		B1DFE28FF409857C4EACB2A1 /* LanguageSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69C58AA00AE63E83C264E435 /* LanguageSelectionView.swift */; };
 		C93F60515ECA043554D2B78B /* libwebp in Frameworks */ = {isa = PBXBuildFile; productRef = 1FA598181B6225F2978F404D /* libwebp */; };
-		CF62288F80B07F57E2C95419 /* SidebarSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A8CCD27FC4D4D241A7B61F1 /* SidebarSettings.swift */; };
 		D1C20CEAC3A641D948A2AD1E /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8DB4127D912514C4389EEBD /* Localization.swift */; };
 		D23FFB231534C0A0897E70EE /* FileService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C93A2BE43BBE5C9DF50D73F1 /* FileService.swift */; };
 		D2CCD5A2F38B108DA4AF7BB1 /* ConversionModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45D20B16FF679BF715BB8A93 /* ConversionModels.swift */; };
@@ -36,7 +36,6 @@
 		D8A1DCD3E42600D0AFF3D12F /* Color+Hex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C53F8ED22BDF349205FF1E8 /* Color+Hex.swift */; };
 		DAFE2BC983A9B8402940C250 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 9D0099CE524AB9C24299BA36 /* PrivacyInfo.xcprivacy */; };
 		EA3BF5C249B0E366109860CC /* Icon Orlo.icon in Resources */ = {isa = PBXBuildFile; fileRef = 69FF1292AC9DB176AB9076D3 /* Icon Orlo.icon */; };
-		ED4B62D0A6A9AEA2111E4916 /* LiquidGlassCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B4EF34E99B43274609D839 /* LiquidGlassCard.swift */; };
 		EE90F55747CAD87663298332 /* OrloDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE751EEE75FE4DFA4820977A /* OrloDesign.swift */; };
 		EEDE32A19B935F01DF890C83 /* OutputNamer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89F51E01C65D3BDD2ACD9877 /* OutputNamer.swift */; };
 		F43D3A7FB5D5DBB1F777601C /* WatermarkRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 088EDA349514F19A9A1E483F /* WatermarkRenderer.swift */; };
@@ -46,38 +45,37 @@
 
 /* Begin PBXFileReference section */
 		005560A88061C1831D96A328 /* MetadataWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataWriter.swift; sourceTree = "<group>"; };
-		02B4EF34E99B43274609D839 /* LiquidGlassCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassCard.swift; sourceTree = "<group>"; };
 		088EDA349514F19A9A1E483F /* WatermarkRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatermarkRenderer.swift; sourceTree = "<group>"; };
 		0E55A581CA34976C05198E84 /* NSItemProvider+Async.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSItemProvider+Async.swift"; sourceTree = "<group>"; };
 		1068B906BA6027AFD057CE72 /* OrloComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrloComponents.swift; sourceTree = "<group>"; };
 		1393192FF6B8E0362651B552 /* Orlo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Orlo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		194D426F472816051F053F79 /* QueueTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueTable.swift; sourceTree = "<group>"; };
+		1E2F7D86B727A41EA7983227 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		37E9F2962CC41E8CB9FBE958 /* OutputNameReserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutputNameReserver.swift; sourceTree = "<group>"; };
 		3ED4E71FF1B18833B5972670 /* AppInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfo.swift; sourceTree = "<group>"; };
 		3EE2201FB4D4CBFC715C3EAB /* Acknowledgements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Acknowledgements.swift; sourceTree = "<group>"; };
+		3F0771A061C69A3B59373A8D /* ActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityView.swift; sourceTree = "<group>"; };
 		45D20B16FF679BF715BB8A93 /* ConversionModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionModels.swift; sourceTree = "<group>"; };
 		4C7B173B34ACB5E11DF9A9AB /* BeforeAfterSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeforeAfterSlider.swift; sourceTree = "<group>"; };
 		69C58AA00AE63E83C264E435 /* LanguageSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSelectionView.swift; sourceTree = "<group>"; };
 		69FF1292AC9DB176AB9076D3 /* Icon Orlo.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = "Icon Orlo.icon"; sourceTree = "<group>"; };
 		6B9057FE1E2043F18B75CC36 /* ThumbnailLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThumbnailLoader.swift; sourceTree = "<group>"; };
 		745FF8AF64C8672E0A38C861 /* Sharpener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sharpener.swift; sourceTree = "<group>"; };
-		798968035E727F21C88B6BAC /* AppKitCommitTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppKitCommitTextField.swift; sourceTree = "<group>"; };
-		7A8CCD27FC4D4D241A7B61F1 /* SidebarSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarSettings.swift; sourceTree = "<group>"; };
 		89F51E01C65D3BDD2ACD9877 /* OutputNamer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutputNamer.swift; sourceTree = "<group>"; };
-		90B253D18371E927B5629722 /* FileRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileRow.swift; sourceTree = "<group>"; };
 		9C53F8ED22BDF349205FF1E8 /* Color+Hex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Hex.swift"; sourceTree = "<group>"; };
 		9D0099CE524AB9C24299BA36 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A8DB4127D912514C4389EEBD /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
-		ACD8CC4E529DC3FAB0816B74 /* PreviewComparatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewComparatorView.swift; sourceTree = "<group>"; };
 		B5D33CBA987B3E1E65562D9E /* ImageConversionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageConversionService.swift; sourceTree = "<group>"; };
+		C661305E6BEC4FA512D2CE51 /* ComparatorPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComparatorPane.swift; sourceTree = "<group>"; };
 		C911F70CB3669F0757CF4332 /* FileThumbnail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileThumbnail.swift; sourceTree = "<group>"; };
 		C93A2BE43BBE5C9DF50D73F1 /* FileService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileService.swift; sourceTree = "<group>"; };
 		C9A06C4888245B0442E638AA /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
-		D1ED9615B16277838832189F /* HeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeaderView.swift; sourceTree = "<group>"; };
+		CF7F49A7638C56986E2B5EFC /* InspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorView.swift; sourceTree = "<group>"; };
 		D41F708F81BD4C4CAE203603 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		E54B64CCDAC6C5A1D0F983A4 /* WebPEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPEncoder.swift; sourceTree = "<group>"; };
 		E616FEA77AABDF5675B1F0E4 /* ConversionPresetStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionPresetStore.swift; sourceTree = "<group>"; };
+		E76A37E416D33B20CFEF1A53 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E8E96055654E10D0B12CEAB2 /* ConversionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionViewModel.swift; sourceTree = "<group>"; };
-		EF14E1F27074D8E3C2972998 /* FileQueueView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileQueueView.swift; sourceTree = "<group>"; };
 		F776C81BB0D44EA589EF3F83 /* WebPConverterMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPConverterMacApp.swift; sourceTree = "<group>"; };
 		FE751EEE75FE4DFA4820977A /* OrloDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrloDesign.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -97,6 +95,7 @@
 		08CF69DFF1B6B2F95CB07726 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				E76A37E416D33B20CFEF1A53 /* Assets.xcassets */,
 				69FF1292AC9DB176AB9076D3 /* Icon Orlo.icon */,
 				C9A06C4888245B0442E638AA /* Localizable.xcstrings */,
 				9D0099CE524AB9C24299BA36 /* PrivacyInfo.xcprivacy */,
@@ -127,6 +126,14 @@
 				9C53F8ED22BDF349205FF1E8 /* Color+Hex.swift */,
 			);
 			path = Extensions;
+			sourceTree = "<group>";
+		};
+		349B074A1BEF52610CA5F749 /* Inspector */ = {
+			isa = PBXGroup;
+			children = (
+				CF7F49A7638C56986E2B5EFC /* InspectorView.swift */,
+			);
+			path = Inspector;
 			sourceTree = "<group>";
 		};
 		6356BEF4CA9FD57DC0D44C05 /* ViewModels */ = {
@@ -167,7 +174,7 @@
 			isa = PBXGroup;
 			children = (
 				4C7B173B34ACB5E11DF9A9AB /* BeforeAfterSlider.swift */,
-				ACD8CC4E529DC3FAB0816B74 /* PreviewComparatorView.swift */,
+				C661305E6BEC4FA512D2CE51 /* ComparatorPane.swift */,
 			);
 			path = Preview;
 			sourceTree = "<group>";
@@ -191,12 +198,11 @@
 		B9D83F027457ED47DD92AC41 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				798968035E727F21C88B6BAC /* AppKitCommitTextField.swift */,
+				3F0771A061C69A3B59373A8D /* ActivityView.swift */,
 				D41F708F81BD4C4CAE203603 /* ContentView.swift */,
-				D1ED9615B16277838832189F /* HeaderView.swift */,
 				69C58AA00AE63E83C264E435 /* LanguageSelectionView.swift */,
-				02B4EF34E99B43274609D839 /* LiquidGlassCard.swift */,
-				7A8CCD27FC4D4D241A7B61F1 /* SidebarSettings.swift */,
+				1E2F7D86B727A41EA7983227 /* SettingsView.swift */,
+				349B074A1BEF52610CA5F749 /* Inspector */,
 				8ECD4E736CB8BF605F7B23BC /* Preview */,
 				CDF8B5EEF2FEAFE97A629429 /* Queue */,
 			);
@@ -206,9 +212,8 @@
 		CDF8B5EEF2FEAFE97A629429 /* Queue */ = {
 			isa = PBXGroup;
 			children = (
-				EF14E1F27074D8E3C2972998 /* FileQueueView.swift */,
-				90B253D18371E927B5629722 /* FileRow.swift */,
 				C911F70CB3669F0757CF4332 /* FileThumbnail.swift */,
+				194D426F472816051F053F79 /* QueueTable.swift */,
 			);
 			path = Queue;
 			sourceTree = "<group>";
@@ -297,6 +302,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				339807671BE75EB96088FB9C /* Assets.xcassets in Resources */,
 				EA3BF5C249B0E366109860CC /* Icon Orlo.icon in Resources */,
 				FA1D93279B56C68991163486 /* Localizable.xcstrings in Resources */,
 				DAFE2BC983A9B8402940C250 /* PrivacyInfo.xcprivacy in Resources */,
@@ -311,22 +317,20 @@
 			buildActionMask = 2147483647;
 			files = (
 				1ACC7BD7B282B9DAE7ACD9FE /* Acknowledgements.swift in Sources */,
+				A655A1A38F71F93CC0E64C23 /* ActivityView.swift in Sources */,
 				FDDE04E32D911BA305F08929 /* AppInfo.swift in Sources */,
-				0810D93D7E17C518FD1AAC14 /* AppKitCommitTextField.swift in Sources */,
 				309B4682AD6682A3B66BD6B5 /* BeforeAfterSlider.swift in Sources */,
 				D8A1DCD3E42600D0AFF3D12F /* Color+Hex.swift in Sources */,
+				36FCB01DD311FF74617F2844 /* ComparatorPane.swift in Sources */,
 				3082BCB59930FE08FB6423EB /* ContentView.swift in Sources */,
 				D2CCD5A2F38B108DA4AF7BB1 /* ConversionModels.swift in Sources */,
 				365EC107684A7C3C5E0E226A /* ConversionPresetStore.swift in Sources */,
 				1CDD4EA4D8EBAC65FB0D4850 /* ConversionViewModel.swift in Sources */,
-				1EC90D1AB294B4F5978B6873 /* FileQueueView.swift in Sources */,
-				6E745AFE82BC7DCB845F5BA2 /* FileRow.swift in Sources */,
 				D23FFB231534C0A0897E70EE /* FileService.swift in Sources */,
 				3C5DF927567533857ED317B9 /* FileThumbnail.swift in Sources */,
-				1625CD321740DE07F33377B8 /* HeaderView.swift in Sources */,
 				A56BD5A55B4280B1D64E590C /* ImageConversionService.swift in Sources */,
+				7BE5D7CD335E1B2449A0D52F /* InspectorView.swift in Sources */,
 				B1DFE28FF409857C4EACB2A1 /* LanguageSelectionView.swift in Sources */,
-				ED4B62D0A6A9AEA2111E4916 /* LiquidGlassCard.swift in Sources */,
 				D1C20CEAC3A641D948A2AD1E /* Localization.swift in Sources */,
 				7A09614F2C9211A75F34726B /* MetadataWriter.swift in Sources */,
 				19F5726583F6D698E5E88198 /* NSItemProvider+Async.swift in Sources */,
@@ -334,9 +338,9 @@
 				EE90F55747CAD87663298332 /* OrloDesign.swift in Sources */,
 				95C0D639A29CDA011CA69B89 /* OutputNameReserver.swift in Sources */,
 				EEDE32A19B935F01DF890C83 /* OutputNamer.swift in Sources */,
-				3669895610A872E3F1A9727B /* PreviewComparatorView.swift in Sources */,
+				465BD6D236D1395A7B083C3D /* QueueTable.swift in Sources */,
+				7ACA6B37B98D315B7034CC4D /* SettingsView.swift in Sources */,
 				7005E34925E764759190CFDD /* Sharpener.swift in Sources */,
-				CF62288F80B07F57E2C95419 /* SidebarSettings.swift in Sources */,
 				D627F9C09A67DA0FEF2CEAEB /* ThumbnailLoader.swift in Sources */,
 				F43D3A7FB5D5DBB1F777601C /* WatermarkRenderer.swift in Sources */,
 				89E806AD0FAE4BC91C3702BA /* WebPConverterMacApp.swift in Sources */,
@@ -412,6 +416,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "Icon Orlo";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Orlo/Orlo.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -428,6 +433,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "Icon Orlo";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Orlo/Orlo.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;

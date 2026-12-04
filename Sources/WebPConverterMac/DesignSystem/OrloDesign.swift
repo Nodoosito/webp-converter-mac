@@ -1,63 +1,44 @@
 import SwiftUI
 import AppKit
 
-/// Design tokens for Orlo — dark-hero visual system built on the fixed Orlo
-/// blues. Brand hues are constants; every surface/text token is adaptive so the
-/// light theme derives from the same system. Single source of truth: views must
-/// not hard-code hex literals.
+/// Orlo brand palette (charte) — single source of truth for colours.
 ///
+/// The interface is built from native macOS controls; the brand comes through
+/// the tint (every slider, toggle, selection and prominent button takes the
+/// Orlo blue) and the branded window ground that Liquid Glass refracts.
 /// Reuses the existing `Color(hex:)` initializer (Extensions/Color+Hex.swift).
 enum OrloColors {
 
-    // MARK: Brand constants (fixed — do not change)
+    // MARK: Charte (fixed — do not change)
 
     static let primary = Color(hex: "#4B708C")
     static let lightBlue = Color(hex: "#8DB3CE")
+    static let lightBackground = Color(hex: "#E6E8E9")
+    static let darkBackground = Color(hex: "#050A12")
 
-    // MARK: Accents
+    // MARK: Tint
 
-    static let accent = lightBlue
-    static let accentDeep = primary
-    static let knob = Color(hex: "#EAF2F9")
-    static let onAccent = Color(hex: "#06101D")
+    /// App-wide accent: the deep Orlo blue in light mode (contrast on light
+    /// grounds), the light Orlo blue in dark mode.
+    static let tint = adaptive(light: "#4B708C", dark: "#8DB3CE")
+    static let accentGradient = LinearGradient(colors: [primary, lightBlue], startPoint: .topLeading, endPoint: .bottomTrailing)
 
-    static var accentGradient: LinearGradient {
-        LinearGradient(colors: [primary, lightBlue], startPoint: .topLeading, endPoint: .bottomTrailing)
-    }
+    // MARK: Window ground
 
-    // MARK: Grounds
+    static let groundTop = adaptive(light: "#F1F3F4", dark: "#0B1726")
+    static let groundBottom = adaptive(light: "#E6E8E9", dark: "#050A12")
+    static let groundGlow = adaptive(light: "#8DB3CE", dark: "#1B3A58", lightAlpha: 0.32, darkAlpha: 0.55)
 
-    static let bgTop = adaptive(light: "#D3E0EE", dark: "#0A1524")
-    static let bgBottom = adaptive(light: "#B9CBDF", dark: "#050A12")
-    static let glow = adaptive(light: "#8DB3CE", dark: "#16324E", lightAlpha: 0.45, darkAlpha: 0.55)
+    // MARK: Surfaces & lines (custom pieces such as the comparator)
 
-    // MARK: Surfaces
-
-    static let surface = adaptive(light: "#FFFFFF", dark: "#0E1826")
-    static let surface2 = adaptive(light: "#EEF3FA", dark: "#132234")
-    static let surface3 = adaptive(light: "#DEE8F3", dark: "#18293D")
-
-    // MARK: Lines & edges
-
-    static let line = adaptive(light: "#4B708C", dark: "#8DB3CE", lightAlpha: 0.24, darkAlpha: 0.12)
-    static let lineStrong = adaptive(light: "#4B708C", dark: "#8DB3CE", lightAlpha: 0.38, darkAlpha: 0.22)
-    static let edge = adaptive(light: "#FFFFFF", dark: "#FFFFFF", lightAlpha: 0.85, darkAlpha: 0.06)
-
-    // MARK: Text
-
-    static let text = adaptive(light: "#12222F", dark: "#E7EEF5")
-    static let text2 = adaptive(light: "#4B647A", dark: "#93A6B8")
-    static let text3 = adaptive(light: "#8296A8", dark: "#5E7186")
+    static let well = adaptive(light: "#FFFFFF", dark: "#0E1826", lightAlpha: 0.55, darkAlpha: 0.65)
+    static let line = adaptive(light: "#4B708C", dark: "#8DB3CE", lightAlpha: 0.20, darkAlpha: 0.16)
 
     // MARK: Semantic
 
-    static let good = adaptive(light: "#2FA986", dark: "#5FD0A6")
-    static let warn = adaptive(light: "#C77F2E", dark: "#E0A45C")
+    static let good = adaptive(light: "#23966F", dark: "#5FD0A6")
+    static let warn = adaptive(light: "#B86E1F", dark: "#E0A45C")
     static let bad = adaptive(light: "#C6414D", dark: "#E4707A")
-
-    // MARK: Shadows
-
-    static let cardShadow = adaptive(light: "#2E4A66", dark: "#000000", lightAlpha: 0.24, darkAlpha: 0.70)
 
     // MARK: Helper
 

@@ -28,18 +28,40 @@ struct WebPConverterMacApp: App {
             Group {
                 if selectedLanguage.isEmpty {
                     LanguageSelectionView(selectedLanguage: $selectedLanguage)
-                        .environment(\.locale, .init(identifier: effectiveLanguage.rawValue))
                 } else {
                     ContentView(viewModel: viewModel)
-                        .environment(\.locale, .init(identifier: effectiveLanguage.rawValue))
                 }
             }
-            .frame(minWidth: 1100, minHeight: 720)
+            .environment(\.locale, .init(identifier: effectiveLanguage.rawValue))
+            .frame(minWidth: 980, minHeight: 640)
             .background(MainWindowConfigurator())
             .preferredColorScheme(preferredColorScheme)
+            .tint(OrloColors.tint)
+            .onAppear {
+                // Recover from a stored language this version does not know.
+                if !selectedLanguage.isEmpty, AppLanguage(rawValue: selectedLanguage) == nil {
+                    selectedLanguage = AppLanguage.fallback.rawValue
+                }
+            }
         }
-        .defaultSize(width: 1200, height: 800)
-        .windowResizability(.contentSize)
+        .defaultSize(width: 1320, height: 840)
+        .windowResizability(.contentMinSize)
+        .windowToolbarStyle(.unified)
+        .commands {
+            CommandGroup(replacing: .newItem) {
+                Button(L10n.text("menu.add_files", language: effectiveLanguage)) {
+                    viewModel.addFilesFromPanel()
+                }
+                .keyboardShortcut("o")
+                .disabled(selectedLanguage.isEmpty)
+            }
+        }
+
+        Settings {
+            SettingsView()
+                .tint(OrloColors.tint)
+                .environment(\.locale, .init(identifier: effectiveLanguage.rawValue))
+        }
     }
 }
 

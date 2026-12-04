@@ -4,9 +4,6 @@ import ImageIO
 
 @MainActor
 final class ConversionViewModel: ObservableObject {
-    enum SortColumn { case name, beforeSize, afterSize, gain, status }
-    enum SortDirection { case none, ascending, descending }
-
     struct PreviewInfo {
         let image: NSImage?
         let fileSize: Int64
@@ -84,12 +81,11 @@ final class ConversionViewModel: ObservableObject {
     @Published private var globalErrorDescriptor: GlobalErrorDescriptor?
     @Published private(set) var isConverting = false
     @Published private(set) var progress: Double = 0
-    @Published var showCompletionAlert = false
     @Published private(set) var presets: [ConversionPreset] = []
     @Published var selectedPresetID: UUID?
 
-    @Published var currentSortColumn: SortColumn?
-    @Published var currentSortDirection: SortDirection = .none
+    /// Sort order of the queue table (empty: insertion order).
+    @Published var sortOrder: [KeyPathComparator<FileConversionItem>] = []
     @Published var selectedItemID: UUID?
 
     @Published private(set) var originalPreview: PreviewInfo?
@@ -158,37 +154,37 @@ final class ConversionViewModel: ObservableObject {
         settings.outputFolder = restoredOutputFolder()
         settings.watermark = restoredWatermark()
         selectedPresetID = matchingPresetID(for: settings)
+        #if DEBUG
+        loadDemoContentIfRequested()
+        #endif
     }
 
+    #if DEBUG
+    /// Development only: ORLO_DEMO_FOLDER preloads the queue and ORLO_DEMO_OUTPUT
+    /// sets the output folder (not persisted), so the interface can be reviewed
+    /// and captured reproducibly. Compiled out of Release builds.
+    private func loadDemoContentIfRequested() {
+        let environment = ProcessInfo.processInfo.environment
+        if let output = environment["ORLO_DEMO_OUTPUT"] {
+            settings.outputFolder = URL(fileURLWithPath: output, isDirectory: true)
+        }
+        guard let folder = environment["ORLO_DEMO_FOLDER"],
+              let urls = try? FileManager.default.contentsOfDirectory(
+                at: URL(fileURLWithPath: folder, isDirectory: true),
+                includingPropertiesForKeys: nil
+              ) else {
+            return
+        }
+        addFiles(urls.sorted { $0.lastPathComponent < $1.lastPathComponent })
+        if environment["ORLO_DEMO_SELECT_FIRST"] != nil {
+            updateSelectedItem(id: items.first?.id)
+        }
+    }
+    #endif
+
+    /// Queue in the order shown by the table — also the order of the {n} token.
     var sortedItems: [FileConversionItem] {
-        guard let column = currentSortColumn, currentSortDirection != .none else { return items }
-
-        if column == .afterSize {
-            return sortAfterColumnKeepingMissingAtBottom()
-        }
-
-        let directionMultiplier = currentSortDirection == .ascending ? 1 : -1
-        return items.sorted { lhs, rhs in
-            let result: Int
-            switch column {
-            case .name:
-                result = lhs.filename.localizedCaseInsensitiveCompare(rhs.filename).comparisonValue
-            case .beforeSize:
-                result = compareNumbers(lhs.inputSize, rhs.inputSize)
-            case .gain:
-                result = compareOptionalNumbers(gainPercentage(for: lhs), gainPercentage(for: rhs))
-            case .status:
-                result = compareNumbers(statusRank(lhs.status), statusRank(rhs.status))
-            case .afterSize:
-                result = 0
-            }
-
-            if result == 0 {
-                return insertionIndex(for: lhs.id) < insertionIndex(for: rhs.id)
-            }
-
-            return result * directionMultiplier < 0
-        }
+        sortOrder.isEmpty ? items : items.sorted(using: sortOrder)
     }
 
     var selectedItem: FileConversionItem? {
@@ -200,27 +196,12 @@ final class ConversionViewModel: ObservableObject {
         preset.localizedDisplayName
     }
 
-    func cycleSort(for column: SortColumn) {
-        if currentSortColumn != column {
-            currentSortColumn = column
-            currentSortDirection = .descending
-            return
-        }
-
-        switch currentSortDirection {
-        case .none: currentSortDirection = .descending
-        case .descending: currentSortDirection = .ascending
-        case .ascending:
-            currentSortDirection = .none
-            currentSortColumn = nil
-        }
-    }
-
     func addFilesFromPanel() {
         addFiles(fileService.openImagePanel())
     }
 
     func addFiles(_ urls: [URL]) {
+        globalErrorDescriptor = nil
         let existing = Set(items.map { $0.inputURL.standardizedFileURL })
         let newItems = urls
             .filter { fileService.isSupportedImage(url: $0) }
@@ -271,12 +252,46 @@ final class ConversionViewModel: ObservableObject {
         }
     }
 
+    func removeItems(ids: Set<UUID>) {
+        items.removeAll { ids.contains($0.id) }
+        if let selectedItemID, ids.contains(selectedItemID) {
+            self.selectedItemID = nil
+            clearPreviewState(.selectFile)
+        }
+    }
+
+    /// Shows the converted file in the Finder (the source while not converted yet).
+    func revealInFinder(_ item: FileConversionItem) {
+        if case .success(let outputURL, _) = item.status {
+            NSWorkspace.shared.activateFileViewerSelecting([outputURL])
+        } else {
+            NSWorkspace.shared.activateFileViewerSelecting([item.inputURL])
+        }
+    }
+
+    func openOutputFolder() {
+        guard let folder = settings.outputFolder else { return }
+        NSWorkspace.shared.open(folder)
+    }
+
+    var totalInputSize: Int64 {
+        items.reduce(0) { $0 + $1.inputSize }
+    }
+
+    /// Expected output weight of the whole queue: real sizes for converted
+    /// files, estimates for the others (unknown ones are skipped).
+    var expectedTotalOutputSize: Int64 {
+        items.reduce(0) { total, item in
+            if case .success(_, let outputSize) = item.status { return total + outputSize }
+            return total + (estimatedOutputSize(for: item) ?? 0)
+        }
+    }
+
     func clearAll() {
         stopConversion()
         items.removeAll()
         progress = 0
         globalErrorDescriptor = nil
-        showCompletionAlert = false
         selectedItemID = nil
         clearPreviewState(.selectFile)
     }
@@ -547,7 +562,6 @@ final class ConversionViewModel: ObservableObject {
         }
 
         globalErrorDescriptor = nil
-        showCompletionAlert = false
         isConverting = true
         progress = 0
         for index in items.indices { items[index].status = .pending }
@@ -580,7 +594,15 @@ final class ConversionViewModel: ObservableObject {
         }
 
         conversionTask?.cancel()
+        // Keeps macOS from throttling the batch (App Nap) or sleeping while it
+        // runs, even when the window is hidden or in the background.
+        let activity = ProcessInfo.processInfo.beginActivity(
+            options: .userInitiated,
+            reason: "Converting images to WebP"
+        )
+
         conversionTask = Task { [weak self] in
+            defer { ProcessInfo.processInfo.endActivity(activity) }
             guard let self else { return }
             defer { self.conversionTask = nil }
 
@@ -619,7 +641,6 @@ final class ConversionViewModel: ObservableObject {
                 return
             }
             self.isConverting = false
-            self.showCompletionAlert = true
         }
     }
 
@@ -634,8 +655,17 @@ final class ConversionViewModel: ObservableObject {
     }
 
     func formattedGain(for item: FileConversionItem) -> String {
-        guard let gain = gainPercentage(for: item) else { return "-" }
-        return L10n.format("vm.gain.percent", Int(gain.rounded()))
+        guard let gain = gainPercentage(for: item) else { return "–" }
+        // Rounding −99.7 % to "−100 %" would read as an empty file: keep a decimal there.
+        if gain <= -99.5 {
+            let formatter = NumberFormatter()
+            formatter.locale = AppLanguage.current.locale
+            formatter.minimumFractionDigits = 1
+            formatter.maximumFractionDigits = 1
+            let value = formatter.string(from: NSNumber(value: abs(gain))) ?? String(format: "%.1f", abs(gain))
+            return "\u{2212}" + L10n.format("vm.gain.percent_decimal", value)
+        }
+        return Self.typographicMinus(L10n.format("vm.gain.percent", Int(gain.rounded())))
     }
 
     /// Approximate WebP size from the *output pixel count* and the quality.
@@ -666,13 +696,18 @@ final class ConversionViewModel: ObservableObject {
         (0.10, 0.025), (0.50, 0.09), (0.75, 0.16), (0.90, 0.28), (1.00, 0.60)
     ]
 
+    /// "-28%" → "−28%": a real minus sign, as typography wants for numbers.
+    nonisolated static func typographicMinus(_ text: String) -> String {
+        text.hasPrefix("-") ? "\u{2212}" + text.dropFirst() : text
+    }
+
     /// Estimation column text: `~<size>` before conversion, actual size after.
     func displayEstimatedSize(for item: FileConversionItem) -> String {
         if case .success(_, let outputSize) = item.status {
             return formattedSize(outputSize)
         }
         guard let estimate = estimatedOutputSize(for: item) else { return "…" }
-        return "~" + formattedSize(estimate)
+        return "≈ " + formattedSize(estimate)
     }
 
     /// Gain column text: real gain after conversion, `~` estimate before.
@@ -680,18 +715,9 @@ final class ConversionViewModel: ObservableObject {
         if case .success = item.status {
             return formattedGain(for: item)
         }
-        guard item.inputSize > 0, let estimated = estimatedOutputSize(for: item) else { return "-" }
+        guard item.inputSize > 0, let estimated = estimatedOutputSize(for: item) else { return "–" }
         let percent = (Double(estimated - item.inputSize) / Double(item.inputSize)) * 100
-        return "~" + L10n.format("vm.gain.percent", Int(percent.rounded()))
-    }
-
-    func sortIndicator(for column: SortColumn) -> String? {
-        guard currentSortColumn == column else { return nil }
-        switch currentSortDirection {
-        case .ascending: return "chevron.up"
-        case .descending: return "chevron.down"
-        case .none: return nil
-        }
+        return "≈ " + Self.typographicMinus(L10n.format("vm.gain.percent", Int(percent.rounded())))
     }
 
     private func updateStatus(_ status: FileConversionStatus, for id: UUID) {
@@ -796,7 +822,6 @@ final class ConversionViewModel: ObservableObject {
 
     private func finishStoppedConversion() {
         isConverting = false
-        showCompletionAlert = false
         globalErrorDescriptor = .processingStopped
     }
 
@@ -816,69 +841,9 @@ final class ConversionViewModel: ObservableObject {
         presets.first { $0.matches(settings) }?.id
     }
 
-    private func sortAfterColumnKeepingMissingAtBottom() -> [FileConversionItem] {
-        let complete = items.filter { $0.status.outputSizeForSorting != nil }
-        let missing = items.filter { $0.status.outputSizeForSorting == nil }
-        let directionMultiplier = currentSortDirection == .ascending ? 1 : -1
-
-        let sortedComplete = complete.sorted { lhs, rhs in
-            let result = compareNumbers(lhs.status.outputSizeForSorting ?? 0, rhs.status.outputSizeForSorting ?? 0)
-            if result == 0 {
-                return insertionIndex(for: lhs.id) < insertionIndex(for: rhs.id)
-            }
-            return result * directionMultiplier < 0
-        }
-
-        return sortedComplete + missing
-    }
-
-    private func insertionIndex(for id: UUID) -> Int {
-        items.firstIndex(where: { $0.id == id }) ?? Int.max
-    }
-
-    private func compareNumbers<T: Comparable>(_ lhs: T, _ rhs: T) -> Int {
-        if lhs < rhs { return -1 }
-        if lhs > rhs { return 1 }
-        return 0
-    }
-
-    private func compareOptionalNumbers<T: Comparable>(_ lhs: T?, _ rhs: T?) -> Int {
-        switch (lhs, rhs) {
-        case let (l?, r?): return compareNumbers(l, r)
-        case (nil, nil): return 0
-        case (nil, _): return 1
-        case (_, nil): return -1
-        }
-    }
-
     private func gainPercentage(for item: FileConversionItem) -> Double? {
         guard case .success(_, let outputSize) = item.status, item.inputSize > 0 else { return nil }
         return (Double(outputSize - item.inputSize) / Double(item.inputSize)) * 100
     }
 
-    private func statusRank(_ status: FileConversionStatus) -> Int {
-        switch status {
-        case .processing: return 0
-        case .success: return 1
-        case .failure: return 2
-        case .pending: return 3
-        }
-    }
-}
-
-private extension ComparisonResult {
-    var comparisonValue: Int {
-        switch self {
-        case .orderedAscending: return -1
-        case .orderedDescending: return 1
-        case .orderedSame: return 0
-        }
-    }
-}
-
-private extension FileConversionStatus {
-    var outputSizeForSorting: Int64? {
-        guard case .success(_, let outputSize) = self else { return nil }
-        return outputSize
-    }
 }

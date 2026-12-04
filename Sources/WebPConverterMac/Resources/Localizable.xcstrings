@@ -2,6 +2,86 @@
   "sourceLanguage" : "fr",
   "strings" : {
     "%@%%" : {},
+    "activity.converting" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Converting %1$d of %2$d"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversion %1$d sur %2$d"
+          }
+        }
+      }
+    },
+    "activity.done" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done · %@ saved"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé · %@ économisés"
+          }
+        }
+      }
+    },
+    "activity.empty" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop images to get started"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glissez des images pour commencer"
+          }
+        }
+      }
+    },
+    "activity.ready" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$d files · %2$@ → ~%3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$d fichiers · %2$@ → ~%3$@"
+          }
+        }
+      }
+    },
+    "activity.show" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher"
+          }
+        }
+      }
+    },
     "alert.cancel" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -185,6 +265,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Orlo"
+          }
+        }
+      }
+    },
+    "appearance.dark" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sombre"
+          }
+        }
+      }
+    },
+    "appearance.light" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clair"
+          }
+        }
+      }
+    },
+    "appearance.system" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Système"
           }
         }
       }
@@ -373,6 +501,22 @@
         }
       }
     },
+    "drop.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop your images"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déposez vos images"
+          }
+        }
+      }
+    },
     "files.section.title" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -407,8 +551,71 @@
         }
       }
     },
+    "inspector.output" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Output Folder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossier de sortie"
+          }
+        }
+      }
+    },
+    "inspector.output.open" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Finder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir dans le Finder"
+          }
+        }
+      }
+    },
+    "inspector.resize.long_edge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longest side"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Côté le plus long"
+          }
+        }
+      }
+    },
+    "inspector.resize.scale" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scale"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échelle"
+          }
+        }
+      }
+    },
     "language.selection.english" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -419,18 +626,17 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anglais"
+            "value" : "English"
           }
         }
       }
     },
     "language.selection.french" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "French"
+            "value" : "Français"
           }
         },
         "fr" : {
@@ -471,6 +677,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisissez votre langue"
+          }
+        }
+      }
+    },
+    "menu.add_files" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Files…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter des fichiers…"
           }
         }
       }
@@ -523,6 +745,70 @@
         }
       }
     },
+    "metadata.hint.all" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copies every metadata field, including GPS location."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copie toutes les métadonnées, y compris la position GPS."
+          }
+        }
+      }
+    },
+    "metadata.hint.allButLocation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps shooting data, removes your GPS location and your gear’s serial numbers."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garde les réglages de prise de vue, retire votre position GPS et les numéros de série de votre matériel."
+          }
+        }
+      }
+    },
+    "metadata.hint.copyrightOnly" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signs your photos (author, copyright, credits) without revealing anything else."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signe vos photos (auteur, copyright, crédits) sans rien révéler d’autre."
+          }
+        }
+      }
+    },
+    "metadata.hint.none" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No metadata: the lightest file."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune métadonnée : le fichier le plus léger."
+          }
+        }
+      }
+    },
     "metadata.none" : {
       "localizations" : {
         "en" : {
@@ -535,6 +821,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tout retirer"
+          }
+        }
+      }
+    },
+    "naming.pattern" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pattern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèle"
           }
         }
       }
@@ -552,6 +854,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Défaut"
+          }
+        }
+      }
+    },
+    "preset.delete" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer"
+          }
+        }
+      }
+    },
+    "preset.new.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The current export settings will be saved under this name."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les réglages d’export actuels seront enregistrés sous ce nom."
+          }
+        }
+      }
+    },
+    "preset.new.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Preset"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau préréglage"
+          }
+        }
+      }
+    },
+    "preset.save" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as Preset…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer comme préréglage…"
           }
         }
       }
@@ -586,6 +952,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "WordPress Thumbnail"
+          }
+        }
+      }
+    },
+    "preview.convert_hint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convert to compare before / after"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convertissez pour comparer avant / après"
           }
         }
       }
@@ -654,6 +1036,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Original"
+          }
+        }
+      }
+    },
+    "preview.select" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a photo in the list to compare it before and after conversion."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionnez une photo dans la liste pour la comparer avant et après conversion."
           }
         }
       }
@@ -777,6 +1175,38 @@
         }
       }
     },
+    "queue.remove" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from List"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer de la liste"
+          }
+        }
+      }
+    },
+    "queue.reveal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in Finder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher dans le Finder"
+          }
+        }
+      }
+    },
     "queue.title" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -895,6 +1325,22 @@
         }
       }
     },
+    "settings.appearance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparence"
+          }
+        }
+      }
+    },
     "settings.color.help" : {
       "localizations" : {
         "en" : {
@@ -944,6 +1390,22 @@
         }
       }
     },
+    "settings.general" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Général"
+          }
+        }
+      }
+    },
     "settings.keep_aspect_ratio" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -962,7 +1424,6 @@
       }
     },
     "settings.language.english" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -973,18 +1434,17 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anglais"
+            "value" : "English"
           }
         }
       }
     },
     "settings.language.french" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "French"
+            "value" : "Français"
           }
         },
         "fr" : {
@@ -1607,18 +2067,17 @@
       }
     },
     "status.success" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Done"
+            "value" : "Converted"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OK"
+            "value" : "Converti"
           }
         }
       }
@@ -1722,18 +2181,17 @@
       }
     },
     "table.estimate" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estimated after"
+            "value" : "WebP size"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estimation après"
+            "value" : "Taille WebP"
           }
         }
       }
@@ -1874,6 +2332,54 @@
         }
       }
     },
+    "toolbar.convert" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convertir"
+          }
+        }
+      }
+    },
+    "toolbar.inspector" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export settings"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages d’export"
+          }
+        }
+      }
+    },
+    "toolbar.stop" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter"
+          }
+        }
+      }
+    },
     "vm.error.output_folder.missing" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1943,7 +2449,6 @@
       }
     },
     "vm.gain.percent" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1954,7 +2459,23 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%d%%"
+            "value" : "%d %%"
+          }
+        }
+      }
+    },
+    "vm.gain.percent_decimal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%%"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %%"
           }
         }
       }
@@ -2027,6 +2548,22 @@
         }
       }
     },
+    "watermark.kind" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        }
+      }
+    },
     "watermark.logo" : {
       "localizations" : {
         "en" : {
@@ -2087,6 +2624,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opacité"
+          }
+        }
+      }
+    },
+    "watermark.position" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position"
           }
         }
       }

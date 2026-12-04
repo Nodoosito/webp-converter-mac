@@ -135,6 +135,34 @@ struct FileConversionItem: Identifiable, Equatable {
     var filename: String { inputURL.lastPathComponent }
 }
 
+/// Sort keys for the queue table — all `Comparable`, as `KeyPathComparator` needs.
+extension FileConversionItem {
+    var typeLabel: String {
+        let ext = inputURL.pathExtension
+        return ext.isEmpty ? "—" : ext.uppercased()
+    }
+
+    var pixelCount: Double {
+        pixelSize.map { $0.width * $0.height } ?? 0
+    }
+
+    /// Size change in percent once converted (more negative = bigger saving);
+    /// files not converted yet sort last.
+    var gainSortValue: Double {
+        guard case .success(_, let outputSize) = status, inputSize > 0 else { return .greatestFiniteMagnitude }
+        return Double(outputSize - inputSize) / Double(inputSize) * 100
+    }
+
+    var statusRank: Int {
+        switch status {
+        case .processing: return 0
+        case .success: return 1
+        case .failure: return 2
+        case .pending: return 3
+        }
+    }
+}
+
 /// Colour space of the WebP output.
 enum ColorProfile: String, CaseIterable, Identifiable, Codable, Sendable {
     /// Web standard. Written untagged (browsers assume sRGB): smallest file.
