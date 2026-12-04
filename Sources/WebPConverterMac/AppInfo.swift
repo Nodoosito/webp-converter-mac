@@ -11,6 +11,6 @@ enum AppInfo {
     }
 
     /// Privacy policy shown in Settings and required by App Store Connect.
-    /// TODO: replace with the real hosted URL before submission.
-    static let privacyPolicyURL = URL(string: "https://nodoostudio.com/orlo/confidentialite")!
+    /// Unlisted page on the studio site; source text in docs/privacy-policy.md.
+    static let privacyPolicyURL = URL(string: "https://nodoo.studio/orlo/confidentialite")!
 }
