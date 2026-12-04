@@ -12,6 +12,7 @@ struct ContentView: View {
     @State private var percentageInput = "100"
     @State private var widthInput = "1920"
     @State private var heightInput = "1080"
+    @State private var longEdgeInput = "2048"
     @State private var isQualityHelpPresented = false
     @State private var isMetadataHelpPresented = false
     @State private var isSuffixHelpPresented = false
@@ -49,6 +50,7 @@ struct ContentView: View {
                         percentageInput: $percentageInput,
                         widthInput: $widthInput,
                         heightInput: $heightInput,
+                        longEdgeInput: $longEdgeInput,
                         isQualityHelpPresented: $isQualityHelpPresented,
                         isMetadataHelpPresented: $isMetadataHelpPresented,
                         isSuffixHelpPresented: $isSuffixHelpPresented,
@@ -56,7 +58,8 @@ struct ContentView: View {
                         commitAllResizeInputs: commitAllResizeInputs,
                         commitPercentageInput: commitPercentageInput,
                         commitWidthInput: commitWidthInput,
-                        commitHeightInput: commitHeightInput
+                        commitHeightInput: commitHeightInput,
+                        commitLongEdgeInput: commitLongEdgeInput
                     )
                     .frame(width: sidebarWidth)
 
@@ -88,6 +91,9 @@ struct ContentView: View {
             syncInputsFromSettings()
         }
         .onChange(of: viewModel.settings.resizeSettings.height) {
+            syncInputsFromSettings()
+        }
+        .onChange(of: viewModel.settings.resizeSettings.longEdge) {
             syncInputsFromSettings()
         }
         .onChange(of: viewModel.settings.resizeSettings.mode) {
@@ -292,6 +298,15 @@ struct ContentView: View {
         commitPercentageInput()
         commitWidthInput()
         commitHeightInput()
+        commitLongEdgeInput()
+    }
+
+    private func commitLongEdgeInput() {
+        let sanitized = digitsOnly(longEdgeInput)
+        let source = sanitized.isEmpty ? "2048" : sanitized
+        let value = Double(source) ?? viewModel.settings.resizeSettings.longEdge
+        viewModel.updateLongEdge(value)
+        longEdgeInput = String(Int(viewModel.settings.resizeSettings.longEdge.rounded()))
     }
 
     private func commitPercentageInput() {
@@ -322,6 +337,7 @@ struct ContentView: View {
         percentageInput = String(Int(viewModel.settings.resizeSettings.percentage.rounded()))
         widthInput = String(Int(viewModel.settings.resizeSettings.width.rounded()))
         heightInput = String(Int(viewModel.settings.resizeSettings.height.rounded()))
+        longEdgeInput = String(Int(viewModel.settings.resizeSettings.longEdge.rounded()))
     }
 
 }

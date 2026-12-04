@@ -10,6 +10,7 @@ struct SidebarSettings: View {
     @Binding var percentageInput: String
     @Binding var widthInput: String
     @Binding var heightInput: String
+    @Binding var longEdgeInput: String
     @Binding var isQualityHelpPresented: Bool
     @Binding var isMetadataHelpPresented: Bool
     @Binding var isSuffixHelpPresented: Bool
@@ -19,23 +20,51 @@ struct SidebarSettings: View {
     let commitPercentageInput: () -> Void
     let commitWidthInput: () -> Void
     let commitHeightInput: () -> Void
+    let commitLongEdgeInput: () -> Void
 
     @State private var isAddingPreset = false
 
     var body: some View {
-        LiquidGlassCard(cornerRadius: 18, padding: 18) {
-            VStack(alignment: .leading, spacing: 20) {
-                presetField
-                qualityField
-                metadataField
-                suffixField
-                resizeField
+        LiquidGlassCard(cornerRadius: 18, padding: 0) {
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 22) {
+                        presetField
 
-                Spacer(minLength: 12)
+                        section(L10n.text("sidebar.section.export", language: currentLanguage)) {
+                            qualityField
+                            resizeField
+                        }
+
+                        section(L10n.text("sidebar.section.color_metadata", language: currentLanguage)) {
+                            metadataField
+                        }
+
+                        section(L10n.text("sidebar.section.naming", language: currentLanguage)) {
+                            suffixField
+                        }
+                    }
+                    .padding(18)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                }
+                .scrollIndicators(.automatic)
+
+                Rectangle().fill(OrloColors.line).frame(height: 1)
 
                 outputButton
+                    .padding(14)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
+
+    /// A titled group of settings, separated from the previous group by a hairline.
+    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Rectangle().fill(OrloColors.line).frame(height: 1)
+            Text(title)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(OrloColors.text)
+            content()
         }
     }
 
@@ -193,6 +222,8 @@ struct SidebarSettings: View {
     @ViewBuilder
     private var resizeDetailField: some View {
         switch viewModel.settings.resizeSettings.mode {
+        case .longEdge:
+            unitField(unit: "px", placeholder: "2048", text: $longEdgeInput, commit: commitLongEdgeInput)
         case .percentage:
             unitField(unit: "%", placeholder: "100", text: $percentageInput, commit: commitPercentageInput)
         case .width:

@@ -331,6 +331,13 @@ final class ConversionViewModel: ObservableObject {
         refreshSelectedPreset()
     }
 
+    func updateLongEdge(_ longEdge: Double) {
+        var updated = settings
+        updated.resizeSettings.longEdge = min(max(dimensionRange.lowerBound, longEdge), dimensionRange.upperBound)
+        settings = updated
+        refreshSelectedPreset()
+    }
+
     func updateKeepAspectRatio(_ keep: Bool) {
         var updated = settings
         updated.resizeSettings.keepAspectRatio = keep

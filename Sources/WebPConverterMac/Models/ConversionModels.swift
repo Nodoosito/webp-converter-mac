@@ -3,6 +3,7 @@ import Foundation
 
 enum ResizeMode: String, CaseIterable, Identifiable, Codable, Sendable {
     case original = "Taille originale"
+    case longEdge = "Bord le plus long"
     case percentage = "Pourcentage"
     case width = "Largeur"
     case height = "Hauteur"
@@ -13,6 +14,8 @@ enum ResizeMode: String, CaseIterable, Identifiable, Codable, Sendable {
         switch self {
         case .original:
             return L10n.text("resize.original")
+        case .longEdge:
+            return L10n.text("resize.long_edge")
         case .percentage:
             return L10n.text("resize.percentage")
         case .width:
@@ -48,6 +51,26 @@ struct ResizeSettings: Codable, Equatable, Sendable {
     var width: Double = 1920
     var height: Double = 1080
     var keepAspectRatio: Bool = true
+    /// Longest side in pixels for `.longEdge` (the usual web/social export).
+    var longEdge: Double = 2048
+
+    private enum CodingKeys: String, CodingKey {
+        case mode, percentage, width, height, keepAspectRatio, longEdge
+    }
+}
+
+extension ResizeSettings {
+    /// Tolerant decoding: presets saved by older versions lack newer fields.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let defaults = ResizeSettings()
+        mode = try container.decodeIfPresent(ResizeMode.self, forKey: .mode) ?? defaults.mode
+        percentage = try container.decodeIfPresent(Double.self, forKey: .percentage) ?? defaults.percentage
+        width = try container.decodeIfPresent(Double.self, forKey: .width) ?? defaults.width
+        height = try container.decodeIfPresent(Double.self, forKey: .height) ?? defaults.height
+        keepAspectRatio = try container.decodeIfPresent(Bool.self, forKey: .keepAspectRatio) ?? defaults.keepAspectRatio
+        longEdge = try container.decodeIfPresent(Double.self, forKey: .longEdge) ?? defaults.longEdge
+    }
 }
 
 extension ResizeSettings {
@@ -62,6 +85,11 @@ extension ResizeSettings {
         switch mode {
         case .original:
             break
+        case .longEdge:
+            // Never enlarges: a photo already smaller than the limit is kept as is.
+            let factor = min(1, CGFloat(max(1, longEdge)) / max(sourceWidth, sourceHeight))
+            targetWidth = sourceWidth * factor
+            targetHeight = sourceHeight * factor
         case .percentage:
             let factor = CGFloat(max(1, percentage)) / 100
             targetWidth = sourceWidth * factor
