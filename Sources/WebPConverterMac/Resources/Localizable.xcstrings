@@ -1111,6 +1111,22 @@
         }
       }
     },
+    "settings.naming.example" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exemple :"
+          }
+        }
+      }
+    },
     "settings.output.label" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1331,35 +1347,33 @@
       }
     },
     "settings.suffix.help" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adds text to the filename so you can quickly identify variants such as dimensions or usage."
+            "value" : "Name of the WebP files. “Custom” accepts tokens: {name} original name, {date} capture date, {n} number in the batch (001, 002…), {dimensions}, {width}, {height}, {preset} preset name, {quality} quality. Click a token to add it. An existing file is never overwritten."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajoute un texte au nom du fichier pour identifier rapidement ses variantes (ex: dimensions ou usage)."
+            "value" : "Nom des fichiers WebP. « Personnalisé » accepte des jetons : {nom} nom d’origine, {date} date de prise de vue, {n} numéro dans le lot (001, 002…), {dimensions}, {largeur}, {hauteur}, {preset} nom du préréglage, {qualite} qualité. Cliquez sur un jeton pour l’ajouter. Un fichier existant n’est jamais écrasé."
           }
         }
       }
     },
     "settings.suffix.label" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suffix"
+            "value" : "Output name"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suffixe"
+            "value" : "Nom de sortie"
           }
         }
       }
@@ -1577,53 +1591,66 @@
         }
       }
     },
-    "suffix.dimensions" : {
-      "extractionState" : "stale",
+    "suffix.custom" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dimensions"
+            "value" : "Custom"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dimensions"
+            "value" : "Personnalisé"
+          }
+        }
+      }
+    },
+    "suffix.dimensions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name + dimensions"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom + dimensions"
           }
         }
       }
     },
     "suffix.none" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "None"
+            "value" : "Original name"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun"
+            "value" : "Nom d’origine"
           }
         }
       }
     },
     "suffix.preset_name" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preset name"
+            "value" : "Name + preset"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nom du préréglage"
+            "value" : "Nom + préréglage"
           }
         }
       }

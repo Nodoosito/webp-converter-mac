@@ -30,6 +30,8 @@ enum SuffixMode: String, CaseIterable, Identifiable, Codable, Sendable {
     case none = "Aucun"
     case presetName = "Nom du préréglage"
     case dimensions = "Dimensions"
+    /// Name built from a pattern of tokens, see `OutputNamer`.
+    case custom = "Personnalisé"
 
     var id: String { rawValue }
 
@@ -41,6 +43,8 @@ enum SuffixMode: String, CaseIterable, Identifiable, Codable, Sendable {
             return L10n.text("suffix.preset_name")
         case .dimensions:
             return L10n.text("suffix.dimensions")
+        case .custom:
+            return L10n.text("suffix.custom")
         }
     }
 }
@@ -214,9 +218,12 @@ struct ConversionSettings: Sendable {
     var outputFolder: URL?
     var metadataPolicy: MetadataPolicy = .none
     var suffixMode: SuffixMode = .none
+    var namingPattern: String = ConversionSettings.defaultNamingPattern
     var colorProfile: ColorProfile = .sRGB
     var sharpening: SharpeningLevel = .none
     var selectedPresetName: String?
+
+    static let defaultNamingPattern = "{nom}-{dimensions}"
 }
 
 struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
@@ -226,6 +233,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
     var resizeSettings: ResizeSettings
     var metadataPolicy: MetadataPolicy
     var suffixMode: SuffixMode
+    var namingPattern: String
     var colorProfile: ColorProfile
     var sharpening: SharpeningLevel
     var isSystemPreset: Bool
@@ -237,6 +245,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         resizeSettings: ResizeSettings,
         metadataPolicy: MetadataPolicy = .none,
         suffixMode: SuffixMode = .none,
+        namingPattern: String = ConversionSettings.defaultNamingPattern,
         colorProfile: ColorProfile = .sRGB,
         sharpening: SharpeningLevel = .none,
         isSystemPreset: Bool = false
@@ -247,6 +256,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         self.resizeSettings = resizeSettings
         self.metadataPolicy = metadataPolicy
         self.suffixMode = suffixMode
+        self.namingPattern = namingPattern
         self.colorProfile = colorProfile
         self.sharpening = sharpening
         self.isSystemPreset = isSystemPreset
@@ -260,6 +270,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
             resizeSettings: settings.resizeSettings,
             metadataPolicy: settings.metadataPolicy,
             suffixMode: settings.suffixMode,
+            namingPattern: settings.namingPattern,
             colorProfile: settings.colorProfile,
             sharpening: settings.sharpening
         )
@@ -271,6 +282,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         settings.resizeSettings = resizeSettings
         settings.metadataPolicy = metadataPolicy
         settings.suffixMode = suffixMode
+        settings.namingPattern = namingPattern
         settings.colorProfile = colorProfile
         settings.sharpening = sharpening
         settings.selectedPresetName = name
@@ -282,6 +294,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
             && resizeSettings.isEquivalent(to: settings.resizeSettings)
             && metadataPolicy == settings.metadataPolicy
             && suffixMode == settings.suffixMode
+            && (suffixMode != .custom || namingPattern == settings.namingPattern)
             && colorProfile == settings.colorProfile
             && sharpening == settings.sharpening
     }
@@ -309,6 +322,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         case metadataPolicy
         case removeMetadata // legacy Bool, read only
         case suffixMode
+        case namingPattern
         case colorProfile
         case sharpening
         case isSystemPreset
@@ -328,6 +342,8 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
             metadataPolicy = removeMetadata ? .none : .all
         }
         suffixMode = try container.decodeIfPresent(SuffixMode.self, forKey: .suffixMode) ?? .none
+        namingPattern = try container.decodeIfPresent(String.self, forKey: .namingPattern)
+            ?? ConversionSettings.defaultNamingPattern
         colorProfile = try container.decodeIfPresent(ColorProfile.self, forKey: .colorProfile) ?? .sRGB
         sharpening = try container.decodeIfPresent(SharpeningLevel.self, forKey: .sharpening) ?? .none
         isSystemPreset = try container.decodeIfPresent(Bool.self, forKey: .isSystemPreset) ?? false
@@ -341,6 +357,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         try container.encode(resizeSettings, forKey: .resizeSettings)
         try container.encode(metadataPolicy, forKey: .metadataPolicy)
         try container.encode(suffixMode, forKey: .suffixMode)
+        try container.encode(namingPattern, forKey: .namingPattern)
         try container.encode(colorProfile, forKey: .colorProfile)
         try container.encode(sharpening, forKey: .sharpening)
         try container.encode(isSystemPreset, forKey: .isSystemPreset)

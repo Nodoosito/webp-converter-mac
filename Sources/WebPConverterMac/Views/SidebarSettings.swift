@@ -225,6 +225,52 @@ struct SidebarSettings: View {
             ) {
                 viewModel.updateSuffixMode($0)
             }
+
+            if viewModel.settings.suffixMode == .custom {
+                TextField(
+                    ConversionSettings.defaultNamingPattern,
+                    text: Binding(
+                        get: { viewModel.settings.namingPattern },
+                        set: { viewModel.updateNamingPattern($0) }
+                    )
+                )
+                .textFieldStyle(.roundedBorder)
+                .font(.system(size: 12, design: .monospaced))
+
+                tokenChips
+            }
+
+            HStack(spacing: 4) {
+                Text(L10n.text("settings.naming.example", language: currentLanguage))
+                    .foregroundStyle(OrloColors.text3)
+                Text(verbatim: viewModel.namingExample)
+                    .foregroundStyle(OrloColors.text2)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+            .font(.system(size: 11))
+        }
+    }
+
+    /// Clickable tokens appended to the custom pattern.
+    private var tokenChips: some View {
+        let columns = [GridItem(.adaptive(minimum: 74), spacing: 6)]
+        return LazyVGrid(columns: columns, alignment: .leading, spacing: 6) {
+            ForEach(OutputNamer.tokens, id: \.hint) { token in
+                Button {
+                    viewModel.updateNamingPattern(viewModel.settings.namingPattern + token.hint)
+                } label: {
+                    Text(verbatim: token.hint)
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundStyle(OrloColors.accent)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .frame(maxWidth: .infinity)
+                        .background(OrloColors.surface2, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(OrloColors.line, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 

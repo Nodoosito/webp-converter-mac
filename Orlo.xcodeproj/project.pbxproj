@@ -37,6 +37,7 @@
 		EA3BF5C249B0E366109860CC /* Icon Orlo.icon in Resources */ = {isa = PBXBuildFile; fileRef = 69FF1292AC9DB176AB9076D3 /* Icon Orlo.icon */; };
 		ED4B62D0A6A9AEA2111E4916 /* LiquidGlassCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B4EF34E99B43274609D839 /* LiquidGlassCard.swift */; };
 		EE90F55747CAD87663298332 /* OrloDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE751EEE75FE4DFA4820977A /* OrloDesign.swift */; };
+		EEDE32A19B935F01DF890C83 /* OutputNamer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89F51E01C65D3BDD2ACD9877 /* OutputNamer.swift */; };
 		FA1D93279B56C68991163486 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C9A06C4888245B0442E638AA /* Localizable.xcstrings */; };
 		FDDE04E32D911BA305F08929 /* AppInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ED4E71FF1B18833B5972670 /* AppInfo.swift */; };
 /* End PBXBuildFile section */
@@ -57,6 +58,7 @@
 		745FF8AF64C8672E0A38C861 /* Sharpener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sharpener.swift; sourceTree = "<group>"; };
 		798968035E727F21C88B6BAC /* AppKitCommitTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppKitCommitTextField.swift; sourceTree = "<group>"; };
 		7A8CCD27FC4D4D241A7B61F1 /* SidebarSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarSettings.swift; sourceTree = "<group>"; };
+		89F51E01C65D3BDD2ACD9877 /* OutputNamer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutputNamer.swift; sourceTree = "<group>"; };
 		90B253D18371E927B5629722 /* FileRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileRow.swift; sourceTree = "<group>"; };
 		9C53F8ED22BDF349205FF1E8 /* Color+Hex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Hex.swift"; sourceTree = "<group>"; };
 		9D0099CE524AB9C24299BA36 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -215,6 +217,7 @@
 				B5D33CBA987B3E1E65562D9E /* ImageConversionService.swift */,
 				005560A88061C1831D96A328 /* MetadataWriter.swift */,
 				0E55A581CA34976C05198E84 /* NSItemProvider+Async.swift */,
+				89F51E01C65D3BDD2ACD9877 /* OutputNamer.swift */,
 				745FF8AF64C8672E0A38C861 /* Sharpener.swift */,
 				6B9057FE1E2043F18B75CC36 /* ThumbnailLoader.swift */,
 				E54B64CCDAC6C5A1D0F983A4 /* WebPEncoder.swift */,
@@ -323,6 +326,7 @@
 				19F5726583F6D698E5E88198 /* NSItemProvider+Async.swift in Sources */,
 				16AF6373D53EAB071FE9AF46 /* OrloComponents.swift in Sources */,
 				EE90F55747CAD87663298332 /* OrloDesign.swift in Sources */,
+				EEDE32A19B935F01DF890C83 /* OutputNamer.swift in Sources */,
 				3669895610A872E3F1A9727B /* PreviewComparatorView.swift in Sources */,
 				7005E34925E764759190CFDD /* Sharpener.swift in Sources */,
 				CF62288F80B07F57E2C95419 /* SidebarSettings.swift in Sources */,

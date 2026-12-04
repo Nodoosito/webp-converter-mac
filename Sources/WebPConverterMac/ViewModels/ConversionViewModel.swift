@@ -366,6 +366,36 @@ final class ConversionViewModel: ObservableObject {
         refreshSelectedPreset()
     }
 
+    func updateNamingPattern(_ pattern: String) {
+        var updated = settings
+        updated.namingPattern = pattern
+        settings = updated
+        refreshSelectedPreset()
+    }
+
+    /// Live example of the output file name, based on the selected (or first)
+    /// file in the queue and its estimated output size.
+    var namingExample: String {
+        let item = selectedItem ?? sortedItems.first
+        let source = item?.pixelSize ?? CGSize(width: 6000, height: 4000)
+        let target = settings.resizeSettings.targetSize(for: source)
+        let name = OutputNamer.baseName(
+            mode: settings.suffixMode,
+            pattern: settings.namingPattern,
+            context: OutputNamer.Context(
+                originalName: item?.inputURL.deletingPathExtension().lastPathComponent ?? "IMG_1234",
+                presetName: selectedPreset?.name,
+                width: Int(target.width),
+                height: Int(target.height),
+                captureDate: nil,
+                quality: settings.quality,
+                sequenceNumber: 1,
+                batchSize: max(items.count, 1)
+            )
+        )
+        return name + ".webp"
+    }
+
     func updateSuffixMode(_ suffixMode: SuffixMode) {
         var updated = settings
         updated.suffixMode = suffixMode
@@ -441,7 +471,8 @@ final class ConversionViewModel: ObservableObject {
         progress = 0
         for index in items.indices { items[index].status = .pending }
 
-        let itemsToConvert = items
+        // Numbered in the order shown in the queue, for the {n} token.
+        let itemsToConvert = sortedItems
         var settingsSnapshot = settings
         settingsSnapshot.selectedPresetName = selectedPreset?.name
         let conversionService = self.conversionService
@@ -454,7 +485,7 @@ final class ConversionViewModel: ObservableObject {
             let total = itemsToConvert.count
             var converted = 0
 
-            for item in itemsToConvert {
+            for (index, item) in itemsToConvert.enumerated() {
                 if Task.isCancelled {
                     self.finishStoppedConversion()
                     return
@@ -463,7 +494,13 @@ final class ConversionViewModel: ObservableObject {
                 self.updateStatus(.processing, for: item.id)
                 do {
                     let result = try await Task.detached(priority: .userInitiated) {
-                        try conversionService.convert(inputURL: item.inputURL, settings: settingsSnapshot, outputFolder: outputFolder)
+                        try conversionService.convert(
+                            inputURL: item.inputURL,
+                            settings: settingsSnapshot,
+                            outputFolder: outputFolder,
+                            sequenceNumber: index + 1,
+                            batchSize: total
+                        )
                     }.value
 
                     if Task.isCancelled {
