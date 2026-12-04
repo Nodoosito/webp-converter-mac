@@ -131,12 +131,48 @@ struct FileConversionItem: Identifiable, Equatable {
     var filename: String { inputURL.lastPathComponent }
 }
 
+/// Colour space of the WebP output.
+enum ColorProfile: String, CaseIterable, Identifiable, Codable, Sendable {
+    /// Web standard. Written untagged (browsers assume sRGB): smallest file.
+    case sRGB = "sRGB"
+    /// Wide gamut for recent Mac / iPhone screens, ICC profile embedded.
+    case displayP3 = "Display P3"
+    /// Keeps the photo's own RGB space (e.g. Adobe RGB), ICC profile embedded.
+    case original = "Original"
+
+    var id: String { rawValue }
+
+    var localizedTitle: String {
+        switch self {
+        case .sRGB: return L10n.text("color.srgb")
+        case .displayP3: return L10n.text("color.display_p3")
+        case .original: return L10n.text("color.original")
+        }
+    }
+}
+
+extension ResizeSettings {
+    /// Compares only the values the current mode actually uses, so a width
+    /// typed earlier does not make "Original size" look like a different setting.
+    func isEquivalent(to other: ResizeSettings) -> Bool {
+        guard mode == other.mode else { return false }
+        switch mode {
+        case .original: return true
+        case .longEdge: return longEdge == other.longEdge
+        case .percentage: return percentage == other.percentage
+        case .width: return width == other.width && keepAspectRatio == other.keepAspectRatio
+        case .height: return height == other.height && keepAspectRatio == other.keepAspectRatio
+        }
+    }
+}
+
 struct ConversionSettings: Sendable {
     var quality: Double = 0.8
     var resizeSettings = ResizeSettings()
     var outputFolder: URL?
     var removeMetadata: Bool = true
     var suffixMode: SuffixMode = .none
+    var colorProfile: ColorProfile = .sRGB
     var selectedPresetName: String?
 }
 
@@ -147,6 +183,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
     var resizeSettings: ResizeSettings
     var removeMetadata: Bool
     var suffixMode: SuffixMode
+    var colorProfile: ColorProfile
     var isSystemPreset: Bool
 
     init(
@@ -156,6 +193,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         resizeSettings: ResizeSettings,
         removeMetadata: Bool = true,
         suffixMode: SuffixMode = .none,
+        colorProfile: ColorProfile = .sRGB,
         isSystemPreset: Bool = false
     ) {
         self.id = id
@@ -164,7 +202,39 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         self.resizeSettings = resizeSettings
         self.removeMetadata = removeMetadata
         self.suffixMode = suffixMode
+        self.colorProfile = colorProfile
         self.isSystemPreset = isSystemPreset
+    }
+
+    /// Snapshot of the output settings currently in use.
+    init(name: String, settings: ConversionSettings) {
+        self.init(
+            name: name,
+            quality: settings.quality,
+            resizeSettings: settings.resizeSettings,
+            removeMetadata: settings.removeMetadata,
+            suffixMode: settings.suffixMode,
+            colorProfile: settings.colorProfile
+        )
+    }
+
+    /// Writes this preset's values into `settings` (the output folder is kept).
+    func apply(to settings: inout ConversionSettings) {
+        settings.quality = quality
+        settings.resizeSettings = resizeSettings
+        settings.removeMetadata = removeMetadata
+        settings.suffixMode = suffixMode
+        settings.colorProfile = colorProfile
+        settings.selectedPresetName = name
+    }
+
+    /// Whether `settings` produce the same output as this preset.
+    func matches(_ settings: ConversionSettings) -> Bool {
+        quality == settings.quality
+            && resizeSettings.isEquivalent(to: settings.resizeSettings)
+            && removeMetadata == settings.removeMetadata
+            && suffixMode == settings.suffixMode
+            && colorProfile == settings.colorProfile
     }
 
     var localizedDisplayName: String {
@@ -189,6 +259,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         case resizeSettings
         case removeMetadata
         case suffixMode
+        case colorProfile
         case isSystemPreset
     }
 
@@ -200,6 +271,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         resizeSettings = try container.decode(ResizeSettings.self, forKey: .resizeSettings)
         removeMetadata = try container.decodeIfPresent(Bool.self, forKey: .removeMetadata) ?? true
         suffixMode = try container.decodeIfPresent(SuffixMode.self, forKey: .suffixMode) ?? .none
+        colorProfile = try container.decodeIfPresent(ColorProfile.self, forKey: .colorProfile) ?? .sRGB
         isSystemPreset = try container.decodeIfPresent(Bool.self, forKey: .isSystemPreset) ?? false
     }
 
@@ -211,6 +283,7 @@ struct ConversionPreset: Codable, Identifiable, Equatable, Sendable {
         try container.encode(resizeSettings, forKey: .resizeSettings)
         try container.encode(removeMetadata, forKey: .removeMetadata)
         try container.encode(suffixMode, forKey: .suffixMode)
+        try container.encode(colorProfile, forKey: .colorProfile)
         try container.encode(isSystemPreset, forKey: .isSystemPreset)
     }
 }

@@ -51,8 +51,8 @@ struct ImageConversionService: Sendable {
         guard let decoded = Self.decodeOriented(source, sourceSize: sourceSize, targetSize: targetSize) else {
             throw ConversionError.unableToReadImage
         }
-        guard let sRGB = CGColorSpace(name: CGColorSpace.sRGB),
-              let rendered = Self.render(decoded, to: targetSize, in: sRGB) else {
+        let output = Self.outputColorSpace(for: settings.colorProfile, decoded: decoded)
+        guard let rendered = Self.render(decoded, to: targetSize, in: output.space) else {
             throw ConversionError.unableToRender
         }
 
@@ -64,6 +64,7 @@ struct ImageConversionService: Sendable {
             rendered,
             options: WebPEncoder.Options(
                 quality: settings.quality,
+                iccProfile: output.iccProfile,
                 exif: metadata?.exif,
                 xmp: metadata?.xmp
             )
@@ -112,6 +113,39 @@ struct ImageConversionService: Sendable {
             kCGImageSourceThumbnailMaxPixelSize: max(1, Int(longEdge.rounded(.up)))
         ]
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    }
+
+    /// Colour space to render into, and the ICC profile to embed. sRGB is the
+    /// web default and stays untagged; anything else carries its profile so
+    /// browsers and viewers display it correctly.
+    static func outputColorSpace(
+        for profile: ColorProfile,
+        decoded: CGImage
+    ) -> (space: CGColorSpace, iccProfile: Data?) {
+        let sRGB = CGColorSpace(name: CGColorSpace.sRGB)!
+
+        func tagged(_ space: CGColorSpace?) -> (space: CGColorSpace, iccProfile: Data?) {
+            // Fall back to sRGB for spaces that cannot be embedded or that an
+            // 8-bit file would mangle (linear / extended range).
+            guard let space,
+                  space.model == .rgb,
+                  space.name != CGColorSpace.sRGB,
+                  !CGColorSpaceUsesExtendedRange(space),
+                  !((space.name as String?) ?? "").localizedCaseInsensitiveContains("linear"),
+                  let icc = space.copyICCData() as Data? else {
+                return (sRGB, nil)
+            }
+            return (space, icc)
+        }
+
+        switch profile {
+        case .sRGB:
+            return (sRGB, nil)
+        case .displayP3:
+            return tagged(CGColorSpace(name: CGColorSpace.displayP3))
+        case .original:
+            return tagged(decoded.colorSpace)
+        }
     }
 
     /// Draws the image at the exact output size into an 8-bit RGB context in

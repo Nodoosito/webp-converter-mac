@@ -352,6 +352,13 @@ final class ConversionViewModel: ObservableObject {
         refreshSelectedPreset()
     }
 
+    func updateColorProfile(_ colorProfile: ColorProfile) {
+        var updated = settings
+        updated.colorProfile = colorProfile
+        settings = updated
+        refreshSelectedPreset()
+    }
+
     func updateSuffixMode(_ suffixMode: SuffixMode) {
         var updated = settings
         updated.suffixMode = suffixMode
@@ -365,15 +372,9 @@ final class ConversionViewModel: ObservableObject {
             return
         }
 
-        let outputFolder = settings.outputFolder
-        settings = ConversionSettings(
-            quality: preset.quality,
-            resizeSettings: preset.resizeSettings,
-            outputFolder: outputFolder,
-            removeMetadata: preset.removeMetadata,
-            suffixMode: preset.suffixMode,
-            selectedPresetName: preset.name
-        )
+        var updated = settings
+        preset.apply(to: &updated)
+        settings = updated
         selectedPresetID = preset.id
     }
 
@@ -390,13 +391,7 @@ final class ConversionViewModel: ObservableObject {
 
         globalErrorDescriptor = nil
 
-        let preset = ConversionPreset(
-            name: trimmedName,
-            quality: settings.quality,
-            resizeSettings: settings.resizeSettings,
-            removeMetadata: settings.removeMetadata,
-            suffixMode: settings.suffixMode
-        )
+        let preset = ConversionPreset(name: trimmedName, settings: settings)
 
         presets.append(preset)
         presetStore.savePresets(presets)
@@ -670,11 +665,7 @@ final class ConversionViewModel: ObservableObject {
     }
 
     private func matchingPresetID(for settings: ConversionSettings) -> UUID? {
-        presets.first {
-            $0.quality == settings.quality &&
-            $0.resizeSettings == settings.resizeSettings &&
-            $0.removeMetadata == settings.removeMetadata
-        }?.id
+        presets.first { $0.matches(settings) }?.id
     }
 
     private func sortAfterColumnKeepingMissingAtBottom() -> [FileConversionItem] {

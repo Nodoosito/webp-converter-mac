@@ -23,6 +23,7 @@ struct SidebarSettings: View {
     let commitLongEdgeInput: () -> Void
 
     @State private var isAddingPreset = false
+    @State private var isColorHelpPresented = false
 
     var body: some View {
         LiquidGlassCard(cornerRadius: 18, padding: 0) {
@@ -37,6 +38,7 @@ struct SidebarSettings: View {
                         }
 
                         section(L10n.text("sidebar.section.color_metadata", language: currentLanguage)) {
+                            colorField
                             metadataField
                         }
 
@@ -146,6 +148,24 @@ struct SidebarSettings: View {
                 range: 0.1...1.0,
                 step: 0.05
             )
+        }
+    }
+
+    // MARK: Profil couleur
+
+    private var colorField: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            fieldLabel(
+                L10n.text("settings.color.label", language: currentLanguage),
+                help: L10n.text("settings.color.help", language: currentLanguage),
+                isPresented: $isColorHelpPresented
+            )
+            OrloDropdown(
+                selection: viewModel.settings.colorProfile,
+                options: ColorProfile.allCases.map { ($0, $0.localizedTitle) }
+            ) {
+                viewModel.updateColorProfile($0)
+            }
         }
     }
 

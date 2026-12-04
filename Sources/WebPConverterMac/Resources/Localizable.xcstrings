@@ -325,6 +325,54 @@
         }
       }
     },
+    "color.display_p3" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display P3"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display P3"
+          }
+        }
+      }
+    },
+    "color.original" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original profile"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil d’origine"
+          }
+        }
+      }
+    },
+    "color.srgb" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sRGB (web)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sRGB (web)"
+          }
+        }
+      }
+    },
     "files.section.title" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -779,6 +827,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À propos"
+          }
+        }
+      }
+    },
+    "settings.color.help" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sRGB: the web standard, smallest file. Display P3: richer colors on recent screens (Mac, iPhone). Original: keeps the photo’s own color space (e.g. Adobe RGB). Outside sRGB, the ICC profile is embedded in the file."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sRGB : le standard du web, fichier le plus léger. Display P3 : couleurs plus riches sur les écrans récents (Mac, iPhone). Original : conserve l’espace colorimétrique de la photo (ex. Adobe RGB). Hors sRGB, le profil ICC est intégré au fichier."
+          }
+        }
+      }
+    },
+    "settings.color.label" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color profile"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil couleur"
           }
         }
       }
