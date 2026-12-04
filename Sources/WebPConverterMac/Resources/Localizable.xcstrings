@@ -886,6 +886,22 @@
         }
       }
     },
+    "settings.licenses" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open source licenses"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licences open source"
+          }
+        }
+      }
+    },
     "settings.menu" : {
       "extractionState" : "stale",
       "localizations" : {

@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 enum ResizeMode: String, CaseIterable, Identifiable, Codable, Sendable {
@@ -47,6 +48,41 @@ struct ResizeSettings: Codable, Equatable, Sendable {
     var width: Double = 1920
     var height: Double = 1080
     var keepAspectRatio: Bool = true
+}
+
+extension ResizeSettings {
+    /// Output pixel size for a source whose *oriented* pixel size is `source`.
+    /// Shared by the conversion engine and the size estimate so they agree.
+    func targetSize(for source: CGSize) -> CGSize {
+        let sourceWidth = max(source.width, 1)
+        let sourceHeight = max(source.height, 1)
+        var targetWidth = sourceWidth
+        var targetHeight = sourceHeight
+
+        switch mode {
+        case .original:
+            break
+        case .percentage:
+            let factor = CGFloat(max(1, percentage)) / 100
+            targetWidth = sourceWidth * factor
+            targetHeight = sourceHeight * factor
+        case .width:
+            targetWidth = CGFloat(max(1, width))
+            if keepAspectRatio {
+                targetHeight = sourceHeight * (targetWidth / sourceWidth)
+            }
+        case .height:
+            targetHeight = CGFloat(max(1, height))
+            if keepAspectRatio {
+                targetWidth = sourceWidth * (targetHeight / sourceHeight)
+            }
+        }
+
+        return CGSize(
+            width: max(1, targetWidth.rounded()),
+            height: max(1, targetHeight.rounded())
+        )
+    }
 }
 
 enum FileConversionStatus: Equatable {

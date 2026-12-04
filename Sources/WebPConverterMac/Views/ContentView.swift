@@ -188,6 +188,20 @@ struct ContentView: View {
                 Text(L10n.text("settings.copyright", language: currentLanguage))
                     .font(.system(size: 11))
                     .foregroundStyle(OrloColors.text3)
+
+                DisclosureGroup(L10n.text("settings.licenses", language: currentLanguage)) {
+                    ScrollView {
+                        Text(verbatim: Acknowledgements.libwebp)
+                            .font(.system(size: 10, design: .monospaced))
+                            .foregroundStyle(OrloColors.text2)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .textSelection(.enabled)
+                    }
+                    .frame(height: 150)
+                }
+                .font(.system(size: 13))
+                .foregroundStyle(OrloColors.text2)
+                .tint(OrloColors.accent)
             }
 
             HStack {

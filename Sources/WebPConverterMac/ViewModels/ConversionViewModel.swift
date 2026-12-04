@@ -107,7 +107,6 @@ final class ConversionViewModel: ObservableObject {
             }
         }.count
     }
-    var nativeWebPAvailable: Bool { conversionService.isNativeWebPEncodingAvailable }
     var totalGainInMegabytes: Double {
         let successfulItems = items.compactMap { item -> (inputSize: Int64, outputSize: Int64)? in
             guard case .success(_, let outputSize) = item.status else { return nil }

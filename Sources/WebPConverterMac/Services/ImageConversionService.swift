@@ -6,9 +6,8 @@ import UniformTypeIdentifiers
 enum ConversionError: LocalizedError {
     case unableToReadImage
     case outputFolderUnavailable
-    case nativeWebPUnsupported
-    case unableToCreateDestination(details: String)
-    case failedToFinalize
+    case unableToRender
+    case unableToWrite(details: String)
 
     var errorDescription: String? {
         switch self {
@@ -16,28 +15,20 @@ enum ConversionError: LocalizedError {
             return "Impossible de lire l'image source."
         case .outputFolderUnavailable:
             return "Le dossier de sortie est indisponible ou inaccessible."
-        case .nativeWebPUnsupported:
-            return "Ce macOS ne prend pas en charge l'export WEBP natif via ImageIO."
-        case .unableToCreateDestination(let details):
-            return "Impossible de créer le fichier WEBP de destination. \(details)"
-        case .failedToFinalize:
-            return "La conversion WEBP a échoué lors de l'écriture finale du fichier."
+        case .unableToRender:
+            return "Impossible de préparer l'image pour la conversion."
+        case .unableToWrite(let details):
+            return "Impossible d'écrire le fichier WebP. \(details)"
         }
     }
 }
 
-/// Converts images to WebP using the native ImageIO encoder (macOS 14+).
-/// No external binaries or dependencies — App Store sandbox friendly.
+/// Converts images to WebP.
+///
+/// Pipeline: ImageIO decodes the source (applying its orientation and
+/// downsampling close to the target size), Core Graphics renders it to sRGB at
+/// the exact output size, and the embedded libwebp encodes it.
 struct ImageConversionService: Sendable {
-    private static let webPIdentifier = UTType.webP.identifier
-
-    var isNativeWebPEncodingAvailable: Bool {
-        guard let supported = CGImageDestinationCopyTypeIdentifiers() as? [String] else {
-            return false
-        }
-        return supported.contains(Self.webPIdentifier)
-    }
-
     func convert(
         inputURL: URL,
         settings: ConversionSettings,
@@ -48,188 +39,106 @@ struct ImageConversionService: Sendable {
         }
 
         guard let source = CGImageSourceCreateWithURL(inputURL as CFURL, nil),
-              let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil)
-        else {
+              CGImageSourceGetCount(source) > 0 else {
             throw ConversionError.unableToReadImage
         }
-        let sourceProperties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
-        let sourceOrientation = imageOrientation(from: sourceProperties)
-        let normalizedImage = normalizedImage(image: cgImage, orientation: sourceOrientation)
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] ?? [:]
+        guard let sourceSize = Self.orientedPixelSize(from: properties) else {
+            throw ConversionError.unableToReadImage
+        }
 
-        let targetSize = computeTargetSize(for: normalizedImage, settings: settings.resizeSettings)
-        let resizedImage = resizeIfNeeded(image: normalizedImage, targetSize: targetSize)
+        let targetSize = settings.resizeSettings.targetSize(for: sourceSize)
+        guard let decoded = Self.decodeOriented(source, sourceSize: sourceSize, targetSize: targetSize) else {
+            throw ConversionError.unableToReadImage
+        }
+        guard let sRGB = CGColorSpace(name: CGColorSpace.sRGB),
+              let rendered = Self.render(decoded, to: targetSize, in: sRGB) else {
+            throw ConversionError.unableToRender
+        }
 
-        let outputBaseName = outputBaseName(
-            for: inputURL,
-            settings: settings,
-            finalImage: resizedImage
+        let metadata = settings.removeMetadata
+            ? nil
+            : MetadataWriter.payload(from: source, properties: properties, outputSize: targetSize)
+
+        let data = try WebPEncoder.encode(
+            rendered,
+            options: WebPEncoder.Options(
+                quality: settings.quality,
+                exif: metadata?.exif,
+                xmp: metadata?.xmp
+            )
         )
+
         let outputURL = FileService().uniqueOutputURL(
-            forBaseName: outputBaseName,
+            forBaseName: outputBaseName(for: inputURL, settings: settings, finalImage: rendered),
             in: outputFolder,
             pathExtension: "webp"
         )
+        do {
+            try data.write(to: outputURL, options: .withoutOverwriting)
+        } catch {
+            throw ConversionError.unableToWrite(details: error.localizedDescription)
+        }
 
-        try exportNativeWebP(
-            image: resizedImage,
-            to: outputURL,
-            quality: settings.quality,
-            sourceProperties: sourceProperties,
-            removeMetadata: settings.removeMetadata
-        )
-
-        let outputSize = FileService().fileSize(for: outputURL)
-        return (outputURL, outputSize)
+        return (outputURL, Int64(data.count))
     }
 
-    private func exportNativeWebP(
-        image: CGImage,
-        to outputURL: URL,
-        quality: Double,
-        sourceProperties: [CFString: Any]?,
-        removeMetadata: Bool
-    ) throws {
-        guard isNativeWebPEncodingAvailable else {
-            throw ConversionError.nativeWebPUnsupported
+    // MARK: Decode & render
+
+    /// Pixel size of the source once its EXIF orientation is applied.
+    static func orientedPixelSize(from properties: [CFString: Any]) -> CGSize? {
+        guard let width = (properties[kCGImagePropertyPixelWidth] as? NSNumber)?.doubleValue,
+              let height = (properties[kCGImagePropertyPixelHeight] as? NSNumber)?.doubleValue,
+              width > 0, height > 0 else {
+            return nil
         }
-
-        guard let destination = CGImageDestinationCreateWithURL(
-            outputURL as CFURL,
-            Self.webPIdentifier as CFString,
-            1,
-            nil
-        ) else {
-            throw ConversionError.unableToCreateDestination(details: "Format '\(Self.webPIdentifier)' non accepté par ImageIO sur cette machine.")
-        }
-
-        let options = destinationProperties(
-            image: image,
-            quality: quality,
-            sourceProperties: sourceProperties,
-            removeMetadata: removeMetadata
-        )
-
-        CGImageDestinationAddImage(destination, image, options as CFDictionary)
-
-        guard CGImageDestinationFinalize(destination) else {
-            throw ConversionError.failedToFinalize
-        }
+        let orientation = (properties[kCGImagePropertyOrientation] as? NSNumber)?.uint32Value ?? 1
+        // Orientations 5–8 rotate the image by 90°, swapping its axes.
+        return (5...8).contains(orientation)
+            ? CGSize(width: height, height: width)
+            : CGSize(width: width, height: height)
     }
 
-    private func destinationProperties(
-        image: CGImage,
-        quality: Double,
-        sourceProperties: [CFString: Any]?,
-        removeMetadata: Bool
-    ) -> [CFString: Any] {
-        guard !removeMetadata else {
-            return [
-                kCGImageDestinationLossyCompressionQuality: quality,
-                kCGImagePropertyOrientation: CGImagePropertyOrientation.up.rawValue
-            ]
-        }
-
-        var properties = preservedSourceProperties(
-            for: image,
-            sourceProperties: sourceProperties
-        )
-        properties[kCGImageDestinationLossyCompressionQuality] = quality
-
-        return properties
+    /// Decodes the image upright, letting ImageIO downsample during decoding
+    /// when the output is smaller — much faster and lighter on memory for large
+    /// photos. Never decodes below what the target needs on either axis.
+    private static func decodeOriented(_ source: CGImageSource, sourceSize: CGSize, targetSize: CGSize) -> CGImage? {
+        let scale = min(1, max(targetSize.width / sourceSize.width, targetSize.height / sourceSize.height))
+        let longEdge = max(sourceSize.width, sourceSize.height) * scale
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: max(1, Int(longEdge.rounded(.up)))
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 
-    private func preservedSourceProperties(
-        for image: CGImage,
-        sourceProperties: [CFString: Any]?
-    ) -> [CFString: Any] {
-        var properties = sourceProperties ?? [:]
-
-        properties[kCGImagePropertyPixelWidth] = image.width
-        properties[kCGImagePropertyPixelHeight] = image.height
-        properties[kCGImagePropertyOrientation] = CGImagePropertyOrientation.up.rawValue
-
-        return properties
-    }
-
-    private func imageOrientation(from sourceProperties: [CFString: Any]?) -> CGImagePropertyOrientation {
-        if let orientation = sourceProperties?[kCGImagePropertyOrientation] as? UInt32,
-           let imageOrientation = CGImagePropertyOrientation(rawValue: orientation) {
-            return imageOrientation
-        }
-
-        if let orientation = sourceProperties?[kCGImagePropertyOrientation] as? Int,
-           let imageOrientation = CGImagePropertyOrientation(rawValue: UInt32(orientation)) {
-            return imageOrientation
-        }
-
-        return .up
-    }
-
-    private func normalizedImage(image: CGImage, orientation: CGImagePropertyOrientation) -> CGImage {
-        guard orientation != .up else {
-            return image
-        }
-
-        let originalWidth = image.width
-        let originalHeight = image.height
-        let requiresDimensionSwap = orientation == .left ||
-            orientation == .leftMirrored ||
-            orientation == .right ||
-            orientation == .rightMirrored
-
-        let contextWidth = requiresDimensionSwap ? originalHeight : originalWidth
-        let contextHeight = requiresDimensionSwap ? originalWidth : originalHeight
-
-        let colorSpace = image.colorSpace ?? CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
-        let bitmapInfo = CGImageAlphaInfo.premultipliedLast.rawValue
-
+    /// Draws the image at the exact output size into an 8-bit RGB context in
+    /// `space`, converting its colours (ColorSync) and normalising the pixel
+    /// format (grayscale, CMYK and 16-bit sources all end up as 8-bit RGB).
+    private static func render(_ image: CGImage, to size: CGSize, in space: CGColorSpace) -> CGImage? {
+        let width = Int(size.width)
+        let height = Int(size.height)
         guard let context = CGContext(
             data: nil,
-            width: contextWidth,
-            height: contextHeight,
-            bitsPerComponent: image.bitsPerComponent,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
             bytesPerRow: 0,
-            space: colorSpace,
-            bitmapInfo: bitmapInfo
+            space: space,
+            bitmapInfo: image.hasAlphaChannel
+                ? CGImageAlphaInfo.premultipliedLast.rawValue
+                : CGImageAlphaInfo.noneSkipLast.rawValue
         ) else {
-            return image
+            return nil
         }
-
-        switch orientation {
-        case .up:
-            break
-        case .upMirrored:
-            context.translateBy(x: CGFloat(contextWidth), y: 0)
-            context.scaleBy(x: -1, y: 1)
-        case .down:
-            context.translateBy(x: CGFloat(contextWidth), y: CGFloat(contextHeight))
-            context.rotate(by: .pi)
-        case .downMirrored:
-            context.translateBy(x: 0, y: CGFloat(contextHeight))
-            context.scaleBy(x: 1, y: -1)
-        case .left:
-            context.translateBy(x: 0, y: CGFloat(contextHeight))
-            context.rotate(by: -.pi / 2)
-        case .leftMirrored:
-            context.translateBy(x: CGFloat(contextWidth), y: CGFloat(contextHeight))
-            context.scaleBy(x: -1, y: 1)
-            context.rotate(by: -.pi / 2)
-        case .right:
-            context.translateBy(x: CGFloat(contextWidth), y: 0)
-            context.rotate(by: .pi / 2)
-        case .rightMirrored:
-            context.scaleBy(x: -1, y: 1)
-            context.rotate(by: .pi / 2)
-            context.translateBy(x: -CGFloat(originalWidth), y: 0)
-        @unknown default:
-            return image
-        }
-
         context.interpolationQuality = .high
-        context.draw(image, in: CGRect(x: 0, y: 0, width: originalWidth, height: originalHeight))
-
-        return context.makeImage() ?? image
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        return context.makeImage()
     }
+
+    // MARK: Naming
 
     private func outputBaseName(
         for inputURL: URL,
@@ -273,71 +182,5 @@ struct ImageConversionService: Sendable {
 
         let sanitized = components.joined(separator: "-")
         return sanitized.isEmpty ? value.replacingOccurrences(of: " ", with: "-") : sanitized
-    }
-
-    private func computeTargetSize(for image: CGImage, settings: ResizeSettings) -> CGSize {
-        guard settings.mode != .original else {
-            return CGSize(width: image.width, height: image.height)
-        }
-
-        let originalWidth = CGFloat(image.width)
-        let originalHeight = CGFloat(image.height)
-
-        var targetWidth = originalWidth
-        var targetHeight = originalHeight
-
-        switch settings.mode {
-        case .original:
-            break
-        case .percentage:
-            let clampedPercent = max(1, settings.percentage)
-            let factor = CGFloat(clampedPercent) / 100
-            targetWidth = originalWidth * factor
-            targetHeight = originalHeight * factor
-        case .width:
-            targetWidth = CGFloat(max(1, settings.width))
-            if settings.keepAspectRatio {
-                targetHeight = originalHeight * (targetWidth / originalWidth)
-            }
-        case .height:
-            targetHeight = CGFloat(max(1, settings.height))
-            if settings.keepAspectRatio {
-                targetWidth = originalWidth * (targetHeight / originalHeight)
-            }
-        }
-
-        return CGSize(
-            width: max(1, Int(targetWidth.rounded())),
-            height: max(1, Int(targetHeight.rounded()))
-        )
-    }
-
-    private func resizeIfNeeded(image: CGImage, targetSize: CGSize) -> CGImage {
-        let width = Int(targetSize.width)
-        let height = Int(targetSize.height)
-
-        guard width != image.width || height != image.height else {
-            return image
-        }
-
-        let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
-        let bitmapInfo = CGImageAlphaInfo.premultipliedLast.rawValue
-
-        guard let context = CGContext(
-            data: nil,
-            width: width,
-            height: height,
-            bitsPerComponent: 8,
-            bytesPerRow: 0,
-            space: colorSpace,
-            bitmapInfo: bitmapInfo
-        ) else {
-            return image
-        }
-
-        context.interpolationQuality = .high
-        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-
-        return context.makeImage() ?? image
     }
 }

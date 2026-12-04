@@ -11,6 +11,7 @@
 		1625CD321740DE07F33377B8 /* HeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1ED9615B16277838832189F /* HeaderView.swift */; };
 		16AF6373D53EAB071FE9AF46 /* OrloComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1068B906BA6027AFD057CE72 /* OrloComponents.swift */; };
 		19F5726583F6D698E5E88198 /* NSItemProvider+Async.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E55A581CA34976C05198E84 /* NSItemProvider+Async.swift */; };
+		1ACC7BD7B282B9DAE7ACD9FE /* Acknowledgements.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EE2201FB4D4CBFC715C3EAB /* Acknowledgements.swift */; };
 		1CDD4EA4D8EBAC65FB0D4850 /* ConversionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8E96055654E10D0B12CEAB2 /* ConversionViewModel.swift */; };
 		1EC90D1AB294B4F5978B6873 /* FileQueueView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF14E1F27074D8E3C2972998 /* FileQueueView.swift */; };
 		3082BCB59930FE08FB6423EB /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D41F708F81BD4C4CAE203603 /* ContentView.swift */; };
@@ -19,9 +20,12 @@
 		3669895610A872E3F1A9727B /* PreviewComparatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACD8CC4E529DC3FAB0816B74 /* PreviewComparatorView.swift */; };
 		3C5DF927567533857ED317B9 /* FileThumbnail.swift in Sources */ = {isa = PBXBuildFile; fileRef = C911F70CB3669F0757CF4332 /* FileThumbnail.swift */; };
 		6E745AFE82BC7DCB845F5BA2 /* FileRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90B253D18371E927B5629722 /* FileRow.swift */; };
+		7A09614F2C9211A75F34726B /* MetadataWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 005560A88061C1831D96A328 /* MetadataWriter.swift */; };
+		8842A2D83A6364B921E9144E /* WebPEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E54B64CCDAC6C5A1D0F983A4 /* WebPEncoder.swift */; };
 		89E806AD0FAE4BC91C3702BA /* WebPConverterMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F776C81BB0D44EA589EF3F83 /* WebPConverterMacApp.swift */; };
 		A56BD5A55B4280B1D64E590C /* ImageConversionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5D33CBA987B3E1E65562D9E /* ImageConversionService.swift */; };
 		B1DFE28FF409857C4EACB2A1 /* LanguageSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69C58AA00AE63E83C264E435 /* LanguageSelectionView.swift */; };
+		C93F60515ECA043554D2B78B /* libwebp in Frameworks */ = {isa = PBXBuildFile; productRef = 1FA598181B6225F2978F404D /* libwebp */; };
 		CF62288F80B07F57E2C95419 /* SidebarSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A8CCD27FC4D4D241A7B61F1 /* SidebarSettings.swift */; };
 		D1C20CEAC3A641D948A2AD1E /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8DB4127D912514C4389EEBD /* Localization.swift */; };
 		D23FFB231534C0A0897E70EE /* FileService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C93A2BE43BBE5C9DF50D73F1 /* FileService.swift */; };
@@ -37,11 +41,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		005560A88061C1831D96A328 /* MetadataWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataWriter.swift; sourceTree = "<group>"; };
 		02B4EF34E99B43274609D839 /* LiquidGlassCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassCard.swift; sourceTree = "<group>"; };
 		0E55A581CA34976C05198E84 /* NSItemProvider+Async.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSItemProvider+Async.swift"; sourceTree = "<group>"; };
 		1068B906BA6027AFD057CE72 /* OrloComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrloComponents.swift; sourceTree = "<group>"; };
 		1393192FF6B8E0362651B552 /* Orlo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Orlo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3ED4E71FF1B18833B5972670 /* AppInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfo.swift; sourceTree = "<group>"; };
+		3EE2201FB4D4CBFC715C3EAB /* Acknowledgements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Acknowledgements.swift; sourceTree = "<group>"; };
 		45D20B16FF679BF715BB8A93 /* ConversionModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionModels.swift; sourceTree = "<group>"; };
 		4C7B173B34ACB5E11DF9A9AB /* BeforeAfterSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeforeAfterSlider.swift; sourceTree = "<group>"; };
 		69C58AA00AE63E83C264E435 /* LanguageSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSelectionView.swift; sourceTree = "<group>"; };
@@ -60,12 +66,24 @@
 		C9A06C4888245B0442E638AA /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		D1ED9615B16277838832189F /* HeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeaderView.swift; sourceTree = "<group>"; };
 		D41F708F81BD4C4CAE203603 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		E54B64CCDAC6C5A1D0F983A4 /* WebPEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPEncoder.swift; sourceTree = "<group>"; };
 		E616FEA77AABDF5675B1F0E4 /* ConversionPresetStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionPresetStore.swift; sourceTree = "<group>"; };
 		E8E96055654E10D0B12CEAB2 /* ConversionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionViewModel.swift; sourceTree = "<group>"; };
 		EF14E1F27074D8E3C2972998 /* FileQueueView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileQueueView.swift; sourceTree = "<group>"; };
 		F776C81BB0D44EA589EF3F83 /* WebPConverterMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPConverterMacApp.swift; sourceTree = "<group>"; };
 		FE751EEE75FE4DFA4820977A /* OrloDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrloDesign.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AC491DA8C91B86D103C97DDE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C93F60515ECA043554D2B78B /* libwebp in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		08CF69DFF1B6B2F95CB07726 /* Resources */ = {
@@ -122,6 +140,7 @@
 		79C3CD3A660280559E8B1893 /* WebPConverterMac */ = {
 			isa = PBXGroup;
 			children = (
+				3EE2201FB4D4CBFC715C3EAB /* Acknowledgements.swift */,
 				3ED4E71FF1B18833B5972670 /* AppInfo.swift */,
 				A8DB4127D912514C4389EEBD /* Localization.swift */,
 				F776C81BB0D44EA589EF3F83 /* WebPConverterMacApp.swift */,
@@ -192,8 +211,10 @@
 				E616FEA77AABDF5675B1F0E4 /* ConversionPresetStore.swift */,
 				C93A2BE43BBE5C9DF50D73F1 /* FileService.swift */,
 				B5D33CBA987B3E1E65562D9E /* ImageConversionService.swift */,
+				005560A88061C1831D96A328 /* MetadataWriter.swift */,
 				0E55A581CA34976C05198E84 /* NSItemProvider+Async.swift */,
 				6B9057FE1E2043F18B75CC36 /* ThumbnailLoader.swift */,
+				E54B64CCDAC6C5A1D0F983A4 /* WebPEncoder.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -207,6 +228,7 @@
 			buildPhases = (
 				7A8E5056E985B75961D9D5E2 /* Sources */,
 				CC67CFB6B6E38712D6576D84 /* Resources */,
+				AC491DA8C91B86D103C97DDE /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -214,6 +236,7 @@
 			);
 			name = Orlo;
 			packageProductDependencies = (
+				1FA598181B6225F2978F404D /* libwebp */,
 			);
 			productName = Orlo;
 			productReference = 1393192FF6B8E0362651B552 /* Orlo.app */;
@@ -244,6 +267,9 @@
 			);
 			mainGroup = AAD9550286DC0B2D12D5808D;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				AD18E661F5A31EF3FBDAB89E /* XCRemoteSwiftPackageReference "libwebp-Xcode" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 243ACA71CE7F2A1AA74EACDC /* Products */;
 			projectDirPath = "";
@@ -272,6 +298,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1ACC7BD7B282B9DAE7ACD9FE /* Acknowledgements.swift in Sources */,
 				FDDE04E32D911BA305F08929 /* AppInfo.swift in Sources */,
 				0810D93D7E17C518FD1AAC14 /* AppKitCommitTextField.swift in Sources */,
 				309B4682AD6682A3B66BD6B5 /* BeforeAfterSlider.swift in Sources */,
@@ -289,6 +316,7 @@
 				B1DFE28FF409857C4EACB2A1 /* LanguageSelectionView.swift in Sources */,
 				ED4B62D0A6A9AEA2111E4916 /* LiquidGlassCard.swift in Sources */,
 				D1C20CEAC3A641D948A2AD1E /* Localization.swift in Sources */,
+				7A09614F2C9211A75F34726B /* MetadataWriter.swift in Sources */,
 				19F5726583F6D698E5E88198 /* NSItemProvider+Async.swift in Sources */,
 				16AF6373D53EAB071FE9AF46 /* OrloComponents.swift in Sources */,
 				EE90F55747CAD87663298332 /* OrloDesign.swift in Sources */,
@@ -296,6 +324,7 @@
 				CF62288F80B07F57E2C95419 /* SidebarSettings.swift in Sources */,
 				D627F9C09A67DA0FEF2CEAEB /* ThumbnailLoader.swift in Sources */,
 				89E806AD0FAE4BC91C3702BA /* WebPConverterMacApp.swift in Sources */,
+				8842A2D83A6364B921E9144E /* WebPEncoder.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -483,6 +512,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		AD18E661F5A31EF3FBDAB89E /* XCRemoteSwiftPackageReference "libwebp-Xcode" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SDWebImage/libwebp-Xcode";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.6.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1FA598181B6225F2978F404D /* libwebp */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AD18E661F5A31EF3FBDAB89E /* XCRemoteSwiftPackageReference "libwebp-Xcode" */;
+			productName = libwebp;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = ECD72A20D7FFBE81B38597C8 /* Project object */;
 }
