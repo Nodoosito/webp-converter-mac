@@ -18,6 +18,16 @@
                 <string>CA92.1</string>
             </array>
         </dict>
+        <dict>
+            <!-- {date} naming token: creation/modification date of photos the
+                 user picked or dropped, when they carry no EXIF capture date. -->
+            <key>NSPrivacyAccessedAPIType</key>
+            <string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+            <key>NSPrivacyAccessedAPITypeReasons</key>
+            <array>
+                <string>3B52.1</string>
+            </array>
+        </dict>
     </array>
 </dict>
 </plist>
