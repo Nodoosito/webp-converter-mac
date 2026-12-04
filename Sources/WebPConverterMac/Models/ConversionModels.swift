@@ -97,6 +97,8 @@ struct FileConversionItem: Identifiable, Equatable {
     let inputURL: URL
     let inputSize: Int64
     var status: FileConversionStatus = .pending
+    /// Upright pixel size read from the file header (nil until loaded).
+    var pixelSize: CGSize?
 
     var filename: String { inputURL.lastPathComponent }
 }

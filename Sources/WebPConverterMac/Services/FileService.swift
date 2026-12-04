@@ -2,12 +2,14 @@ import AppKit
 import UniformTypeIdentifiers
 
 struct FileService {
-    private let supportedExtensions: Set<String> = ["png", "jpg", "jpeg", "heic"]
+    /// Accepted sources. `.rawImage` covers every camera RAW format macOS can
+    /// develop (Canon, Nikon, Sony, Fujifilm, DNG…), matched by conformance.
+    static let supportedTypes: [UTType] = [.jpeg, .png, .heic, .heif, .tiff, .rawImage]
 
     @MainActor
     func openImagePanel() -> [URL] {
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.png, .jpeg, .heic]
+        panel.allowedContentTypes = Self.supportedTypes
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = true
@@ -46,7 +48,10 @@ struct FileService {
     }
 
     func isSupportedImage(url: URL) -> Bool {
-        supportedExtensions.contains(url.pathExtension.lowercased())
+        guard let type = UTType(filenameExtension: url.pathExtension.lowercased()) else {
+            return false
+        }
+        return Self.supportedTypes.contains { type.conforms(to: $0) }
     }
 
     func fileSize(for url: URL) -> Int64 {

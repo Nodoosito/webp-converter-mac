@@ -24,8 +24,10 @@ actor ThumbnailLoader {
     }
 
     private nonisolated static func makeThumbnail(url: URL, maxPixel: Int) -> NSImage? {
+        // "IfAbsent" reuses the preview embedded in RAW and JPEG files instead of
+        // developing the full image — a RAW thumbnail is then instant.
         let options: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailFromImageIfAbsent: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceThumbnailMaxPixelSize: maxPixel
         ]

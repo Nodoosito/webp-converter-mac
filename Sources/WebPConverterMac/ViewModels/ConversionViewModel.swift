@@ -214,7 +214,39 @@ final class ConversionViewModel: ObservableObject {
             .map { FileConversionItem(inputURL: $0, inputSize: fileService.fileSize(for: $0)) }
 
         items.append(contentsOf: newItems)
+        loadPixelSizes(for: newItems)
         refreshPreviewIfNeeded()
+    }
+
+    /// Reads pixel sizes from the file headers off the main thread (no pixel
+    /// decoding); the size estimate shows "…" until they arrive.
+    private func loadPixelSizes(for newItems: [FileConversionItem]) {
+        let requests = newItems.map { ($0.id, $0.inputURL) }
+        guard !requests.isEmpty else { return }
+
+        Task {
+            let sizes = await Task.detached(priority: .utility) {
+                Dictionary(uniqueKeysWithValues: requests.compactMap { id, url in
+                    Self.orientedPixelSize(of: url).map { (id, $0) }
+                })
+            }.value
+
+            var updated = items
+            for index in updated.indices {
+                if let size = sizes[updated[index].id] {
+                    updated[index].pixelSize = size
+                }
+            }
+            items = updated
+        }
+    }
+
+    nonisolated static func orientedPixelSize(of url: URL) -> CGSize? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] else {
+            return nil
+        }
+        return ImageConversionService.orientedPixelSize(from: properties)
     }
 
     func removeItem(_ item: FileConversionItem) {
@@ -456,25 +488,41 @@ final class ConversionViewModel: ObservableObject {
         return L10n.format("vm.gain.percent", Int(gain.rounded()))
     }
 
-    /// Rough pre-conversion size estimate for a source file.
+    /// Approximate WebP size from the *output pixel count* and the quality.
     ///
-    /// WebP usually reduces size substantially; we approximate the retained
-    /// fraction from the quality slider and any percentage downscaling. This is
-    /// a UI hint only — the real size is measured during conversion.
-    func estimatedOutputSize(for item: FileConversionItem) -> Int64 {
-        let quality = settings.quality // 0.1...1.0
-        // Retained fraction: q = 1.0 keeps ~55%, q = 0.1 keeps ~8% (linear).
-        let retention = 0.08 + (quality - 0.1) / 0.9 * (0.55 - 0.08)
-        let estimate = Double(item.inputSize) * retention * estimatedAreaFactor()
-        return max(0, Int64(estimate))
+    /// Based on pixels rather than the source file size, which says nothing
+    /// for RAW (a 40 MB RAW often yields a 1–2 MB WebP). Real results vary with
+    /// image content, so this is a UI hint only — prefixed with "~".
+    func estimatedOutputSize(for item: FileConversionItem) -> Int64? {
+        guard let pixelSize = item.pixelSize else { return nil }
+        let target = settings.resizeSettings.targetSize(for: pixelSize)
+        let bytes = Double(target.width * target.height) * Self.estimatedBytesPerPixel(quality: settings.quality)
+        return Int64(bytes.rounded())
     }
+
+    /// Bytes per output pixel for photographic content, interpolated from
+    /// reference encodes of real photos (see `EstimationTests`).
+    nonisolated static func estimatedBytesPerPixel(quality: Double) -> Double {
+        let curve = estimationCurve
+        let q = min(max(quality, curve[0].quality), curve[curve.count - 1].quality)
+        for (lower, upper) in zip(curve, curve.dropFirst()) where q <= upper.quality {
+            let t = (q - lower.quality) / (upper.quality - lower.quality)
+            return lower.bytesPerPixel + t * (upper.bytesPerPixel - lower.bytesPerPixel)
+        }
+        return curve[curve.count - 1].bytesPerPixel
+    }
+
+    nonisolated static let estimationCurve: [(quality: Double, bytesPerPixel: Double)] = [
+        (0.10, 0.025), (0.50, 0.09), (0.75, 0.16), (0.90, 0.28), (1.00, 0.60)
+    ]
 
     /// Estimation column text: `~<size>` before conversion, actual size after.
     func displayEstimatedSize(for item: FileConversionItem) -> String {
         if case .success(_, let outputSize) = item.status {
             return formattedSize(outputSize)
         }
-        return "~" + formattedSize(estimatedOutputSize(for: item))
+        guard let estimate = estimatedOutputSize(for: item) else { return "…" }
+        return "~" + formattedSize(estimate)
     }
 
     /// Gain column text: real gain after conversion, `~` estimate before.
@@ -482,20 +530,9 @@ final class ConversionViewModel: ObservableObject {
         if case .success = item.status {
             return formattedGain(for: item)
         }
-        guard item.inputSize > 0 else { return "-" }
-        let estimated = estimatedOutputSize(for: item)
+        guard item.inputSize > 0, let estimated = estimatedOutputSize(for: item) else { return "-" }
         let percent = (Double(estimated - item.inputSize) / Double(item.inputSize)) * 100
         return "~" + L10n.format("vm.gain.percent", Int(percent.rounded()))
-    }
-
-    private func estimatedAreaFactor() -> Double {
-        switch settings.resizeSettings.mode {
-        case .percentage:
-            let fraction = settings.resizeSettings.percentage / 100
-            return max(0, fraction * fraction)
-        default:
-            return 1
-        }
     }
 
     func sortIndicator(for column: SortColumn) -> String? {
@@ -540,19 +577,31 @@ final class ConversionViewModel: ObservableObject {
     }
 
     private func loadPreview(for url: URL) async -> LoadedPreview {
-        let dimensions = await Task.detached(priority: .utility) {
-            Self.imageDimensions(for: url)
+        let decoded = await Task.detached(priority: .userInitiated) {
+            Self.decodePreview(of: url)
         }.value
-
-        return LoadedPreview(image: NSImage(contentsOf: url), dimensions: dimensions)
+        let image = decoded.image.map { NSImage(cgImage: $0, size: NSSize(width: $0.width, height: $0.height)) }
+        return LoadedPreview(image: image, dimensions: decoded.dimensions)
     }
 
-    nonisolated private static func imageDimensions(for url: URL) -> CGSize? {
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
-              let width = properties[kCGImagePropertyPixelWidth] as? CGFloat,
-              let height = properties[kCGImagePropertyPixelHeight] as? CGFloat else { return nil }
-        return CGSize(width: width, height: height)
+    /// Upright preview capped at 2048 px, decoded off the main thread so large
+    /// photos and RAW files never freeze the interface. RAW files are fully
+    /// developed (not their embedded JPEG) so "before" matches what is converted.
+    nonisolated private static func decodePreview(of url: URL) -> (image: CGImage?, dimensions: CGSize?) {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil), CGImageSourceGetCount(source) > 0 else {
+            return (nil, nil)
+        }
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] ?? [:]
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: 2048
+        ]
+        return (
+            CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary),
+            ImageConversionService.orientedPixelSize(from: properties)
+        )
     }
 
     private func clearPreviewState(_ state: PreviewMessageState) {
