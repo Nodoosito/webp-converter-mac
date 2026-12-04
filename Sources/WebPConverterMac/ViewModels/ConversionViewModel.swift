@@ -176,8 +176,36 @@ final class ConversionViewModel: ObservableObject {
             return
         }
         addFiles(urls.sorted { $0.lastPathComponent < $1.lastPathComponent })
-        if environment["ORLO_DEMO_SELECT_FIRST"] != nil {
+
+        // In-memory only (never persisted), to stage a photographer's setup.
+        switch environment["ORLO_DEMO_PROFILE"] {
+        case "hero", "photographer":
+            settings.quality = 0.82
+            settings.resizeSettings.mode = .longEdge
+            settings.resizeSettings.longEdge = 2048
+            settings.metadataPolicy = .copyrightOnly
+            settings.sharpening = .light
+            if environment["ORLO_DEMO_PROFILE"] == "photographer" {
+                settings.watermark.isEnabled = true
+                settings.watermark.kind = .text
+                settings.watermark.text = "© Nodoo Studio"
+                settings.watermark.position = .bottomRight
+                settings.watermark.opacity = 0.85
+                settings.watermark.relativeSize = 0.24
+            }
+            refreshSelectedPreset()
+        default:
+            break
+        }
+
+        if let match = environment["ORLO_DEMO_SELECT"],
+           let item = items.first(where: { $0.filename.localizedCaseInsensitiveContains(match) }) {
+            updateSelectedItem(id: item.id)
+        } else if environment["ORLO_DEMO_SELECT_FIRST"] != nil {
             updateSelectedItem(id: items.first?.id)
+        }
+        if environment["ORLO_DEMO_AUTOCONVERT"] != nil, settings.outputFolder != nil {
+            convertAll()
         }
     }
     #endif
@@ -650,8 +678,9 @@ final class ConversionViewModel: ObservableObject {
         max(1, min(4, ProcessInfo.processInfo.activeProcessorCount / 2))
     }
 
+    /// File size in the app's language ("1,5 Mo" / "1.5 MB"), not the system's.
     func formattedSize(_ bytes: Int64) -> String {
-        ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+        bytes.formatted(.byteCount(style: .file).locale(AppLanguage.current.locale))
     }
 
     func formattedGain(for item: FileConversionItem) -> String {
@@ -665,7 +694,7 @@ final class ConversionViewModel: ObservableObject {
             let value = formatter.string(from: NSNumber(value: abs(gain))) ?? String(format: "%.1f", abs(gain))
             return "\u{2212}" + L10n.format("vm.gain.percent_decimal", value)
         }
-        return Self.typographicMinus(L10n.format("vm.gain.percent", Int(gain.rounded())))
+        return Self.signedPercent(Int(gain.rounded()))
     }
 
     /// Approximate WebP size from the *output pixel count* and the quality.
@@ -680,8 +709,9 @@ final class ConversionViewModel: ObservableObject {
         return Int64(bytes.rounded())
     }
 
-    /// Bytes per output pixel for photographic content, interpolated from
-    /// reference encodes of real photos (see `EstimationTests`).
+    /// Bytes per output pixel for photographic content, interpolated from the
+    /// median of real photos encoded at 2048 px (landscapes, forest, coast,
+    /// city at night, architecture — see `testCalibrationAgainstSamplePhotos`).
     nonisolated static func estimatedBytesPerPixel(quality: Double) -> Double {
         let curve = estimationCurve
         let q = min(max(quality, curve[0].quality), curve[curve.count - 1].quality)
@@ -693,12 +723,18 @@ final class ConversionViewModel: ObservableObject {
     }
 
     nonisolated static let estimationCurve: [(quality: Double, bytesPerPixel: Double)] = [
-        (0.10, 0.025), (0.50, 0.09), (0.75, 0.16), (0.90, 0.28), (1.00, 0.60)
+        (0.10, 0.025), (0.50, 0.061), (0.75, 0.080), (0.90, 0.150), (1.00, 0.316)
     ]
 
-    /// "-28%" → "−28%": a real minus sign, as typography wants for numbers.
-    nonisolated static func typographicMinus(_ text: String) -> String {
-        text.hasPrefix("-") ? "\u{2212}" + text.dropFirst() : text
+    /// "−28 %" / "+12 %": always signed (an increase must never read as a
+    /// saving), with a real minus sign as typography wants for numbers.
+    nonisolated static func signedPercent(_ value: Int) -> String {
+        let magnitude = L10n.format("vm.gain.percent", abs(value))
+        switch value {
+        case ..<0: return "\u{2212}" + magnitude
+        case 1...: return "+" + magnitude
+        default: return magnitude
+        }
     }
 
     /// Estimation column text: `~<size>` before conversion, actual size after.
@@ -717,7 +753,7 @@ final class ConversionViewModel: ObservableObject {
         }
         guard item.inputSize > 0, let estimated = estimatedOutputSize(for: item) else { return "–" }
         let percent = (Double(estimated - item.inputSize) / Double(item.inputSize)) * 100
-        return "≈ " + Self.typographicMinus(L10n.format("vm.gain.percent", Int(percent.rounded())))
+        return "≈ " + Self.signedPercent(Int(percent.rounded()))
     }
 
     private func updateStatus(_ status: FileConversionStatus, for id: UUID) {

@@ -100,3 +100,11 @@ final class InputAndEstimationTests: XCTestCase {
         return ConversionViewModel(presetStore: ConversionPresetStore(userDefaults: defaults), userDefaults: defaults)
     }
 }
+
+final class GainFormattingTests: XCTestCase {
+    func testGainsAreAlwaysSigned() {
+        XCTAssertTrue(ConversionViewModel.signedPercent(-28).hasPrefix("\u{2212}"), "Saving uses a real minus sign")
+        XCTAssertTrue(ConversionViewModel.signedPercent(44).hasPrefix("+"), "An increase must never read as a saving")
+        XCTAssertFalse(ConversionViewModel.signedPercent(0).hasPrefix("+"))
+    }
+}

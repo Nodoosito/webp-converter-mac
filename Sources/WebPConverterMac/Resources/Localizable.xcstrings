@@ -556,7 +556,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Output Folder"
+            "value" : "Output folder"
           }
         },
         "fr" : {
@@ -1724,18 +1724,17 @@
       }
     },
     "settings.quality.label" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WEBP quality"
+            "value" : "WebP quality"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qualité WEBP"
+            "value" : "Qualité WebP"
           }
         }
       }
