@@ -72,3 +72,5 @@ targets:
       properties:
         com.apple.security.app-sandbox: true
         com.apple.security.files.user-selected.read-write: true
+        # Security-scoped bookmarks: remembered output folder and watermark logo.
+        com.apple.security.files.bookmarks.app-scope: true

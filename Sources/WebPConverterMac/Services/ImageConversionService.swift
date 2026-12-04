@@ -60,8 +60,15 @@ struct ImageConversionService: Sendable {
             throw ConversionError.unableToReadImage
         }
         let output = Self.outputColorSpace(for: settings.colorProfile, decoded: decoded)
+        // Resize → sharpen → watermark: the watermark itself is never sharpened.
         guard let resized = Self.render(decoded, to: targetSize, in: output.space),
-              let rendered = Sharpener.sharpen(resized, level: settings.sharpening, in: output.space) else {
+              let sharpened = Sharpener.sharpen(resized, level: settings.sharpening, in: output.space),
+              let rendered = WatermarkRenderer.apply(
+                settings.watermark,
+                logo: settings.watermarkLogo?.image,
+                to: sharpened,
+                in: output.space
+              ) else {
             throw ConversionError.unableToRender
         }
 

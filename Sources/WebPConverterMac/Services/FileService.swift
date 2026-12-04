@@ -29,6 +29,18 @@ struct FileService {
         return panel.runModal() == .OK ? panel.url : nil
     }
 
+    @MainActor
+    func openLogoPanel() -> URL? {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.png, .jpeg, .heic, .tiff]
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.message = L10n.text("watermark.logo.panel_message")
+
+        return panel.runModal() == .OK ? panel.url : nil
+    }
+
     func acceptedImageURLs(from providers: [NSItemProvider]) async -> [URL] {
         var urls: [URL] = []
 

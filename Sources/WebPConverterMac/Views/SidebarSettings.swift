@@ -25,6 +25,7 @@ struct SidebarSettings: View {
     @State private var isAddingPreset = false
     @State private var isColorHelpPresented = false
     @State private var isSharpeningHelpPresented = false
+    @State private var isWatermarkHelpPresented = false
 
     var body: some View {
         LiquidGlassCard(cornerRadius: 18, padding: 0) {
@@ -45,6 +46,7 @@ struct SidebarSettings: View {
 
                         section(L10n.text("sidebar.section.finishing", language: currentLanguage)) {
                             sharpeningField
+                            watermarkField
                         }
 
                         section(L10n.text("sidebar.section.naming", language: currentLanguage)) {
@@ -189,6 +191,135 @@ struct SidebarSettings: View {
             ) {
                 viewModel.updateSharpening($0)
             }
+        }
+    }
+
+    // MARK: Filigrane
+
+    private var watermark: WatermarkSettings { viewModel.settings.watermark }
+
+    /// Binding to one property of the watermark, saved on every change.
+    private func watermarkBinding<Value>(_ keyPath: WritableKeyPath<WatermarkSettings, Value>) -> Binding<Value> {
+        Binding(
+            get: { viewModel.settings.watermark[keyPath: keyPath] },
+            set: { newValue in
+                var updated = viewModel.settings.watermark
+                updated[keyPath: keyPath] = newValue
+                viewModel.updateWatermark(updated)
+            }
+        )
+    }
+
+    private var watermarkField: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                fieldLabel(
+                    L10n.text("settings.watermark.label", language: currentLanguage),
+                    help: L10n.text("settings.watermark.help", language: currentLanguage),
+                    isPresented: $isWatermarkHelpPresented
+                )
+                Spacer()
+                Toggle("", isOn: watermarkBinding(\.isEnabled))
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .tint(OrloColors.accentDeep)
+            }
+
+            if watermark.isEnabled {
+                Picker("", selection: watermarkBinding(\.kind)) {
+                    Text(L10n.text("watermark.text", language: currentLanguage)).tag(WatermarkSettings.Kind.text)
+                    Text(L10n.text("watermark.logo", language: currentLanguage)).tag(WatermarkSettings.Kind.logo)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+
+                switch watermark.kind {
+                case .text:
+                    TextField(
+                        L10n.text("watermark.text.placeholder", language: currentLanguage),
+                        text: watermarkBinding(\.text)
+                    )
+                    .textFieldStyle(.roundedBorder)
+                case .logo:
+                    logoButton
+                }
+
+                HStack(alignment: .top, spacing: 14) {
+                    positionGrid
+                    VStack(alignment: .leading, spacing: 10) {
+                        percentSlider(L10n.text("watermark.opacity", language: currentLanguage),
+                                      value: watermarkBinding(\.opacity), range: 0.1...1)
+                        percentSlider(L10n.text("watermark.size", language: currentLanguage),
+                                      value: watermarkBinding(\.relativeSize), range: 0.05...0.5)
+                    }
+                }
+            }
+        }
+    }
+
+    private var logoButton: some View {
+        Button {
+            viewModel.chooseWatermarkLogo()
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "photo.badge.plus")
+                    .foregroundStyle(OrloColors.accent)
+                Text(watermark.logoName ?? L10n.text("watermark.logo.choose", language: currentLanguage))
+                    .foregroundStyle(watermark.logoName == nil ? OrloColors.text2 : OrloColors.text)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Spacer(minLength: 0)
+            }
+            .font(.system(size: 12))
+            .padding(.horizontal, 10)
+            .frame(height: 30)
+            .background(OrloColors.surface2, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(OrloColors.line, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// 3×3 grid mirroring where the watermark lands on the photo.
+    private var positionGrid: some View {
+        let positions = WatermarkSettings.Position.allCases
+        return VStack(spacing: 4) {
+            ForEach(0..<3, id: \.self) { row in
+                HStack(spacing: 4) {
+                    ForEach(0..<3, id: \.self) { column in
+                        let position = positions[row * 3 + column]
+                        let isSelected = watermark.position == position
+                        Button {
+                            watermarkBinding(\.position).wrappedValue = position
+                        } label: {
+                            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                                .fill(isSelected ? OrloColors.accent : OrloColors.surface3)
+                                .frame(width: 16, height: 12)
+                                .orloGlow(6, opacity: isSelected ? 0.5 : 0)
+                        }
+                        .buttonStyle(.plain)
+                        .help(L10n.text("watermark.position.\(position.rawValue)", language: currentLanguage))
+                        .accessibilityLabel(L10n.text("watermark.position.\(position.rawValue)", language: currentLanguage))
+                    }
+                }
+            }
+        }
+        .padding(6)
+        .background(OrloColors.surface2, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(OrloColors.line, lineWidth: 1))
+    }
+
+    private func percentSlider(_ title: String, value: Binding<Double>, range: ClosedRange<Double>) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(title)
+                Spacer()
+                Text("\(Int((value.wrappedValue * 100).rounded())) %")
+                    .monospacedDigit()
+                    .foregroundStyle(OrloColors.accent)
+            }
+            .font(.system(size: 11))
+            .foregroundStyle(OrloColors.text2)
+            OrloSlider(value: value, range: range, step: 0.05)
         }
     }
 

@@ -76,6 +76,7 @@ final class ConversionViewModel: ObservableObject {
     private let percentageRange: ClosedRange<Double> = 1...100
     private let dimensionRange: ClosedRange<Double> = 1...20_000
     private let outputFolderBookmarkKey = "outputFolderBookmark"
+    private let watermarkDefaultsKey = "watermarkSettings"
     private var securityScopedFolder: URL?
 
     @Published private(set) var items: [FileConversionItem] = []
@@ -155,6 +156,7 @@ final class ConversionViewModel: ObservableObject {
         self.userDefaults = userDefaults
         presets = presetStore.loadPresets()
         settings.outputFolder = restoredOutputFolder()
+        settings.watermark = restoredWatermark()
         selectedPresetID = matchingPresetID(for: settings)
     }
 
@@ -408,6 +410,73 @@ final class ConversionViewModel: ObservableObject {
         return name + ".webp"
     }
 
+    func updateWatermark(_ watermark: WatermarkSettings) {
+        var updated = settings
+        updated.watermark = watermark
+        settings = updated
+        if let data = try? JSONEncoder().encode(watermark) {
+            userDefaults.set(data, forKey: watermarkDefaultsKey)
+        }
+    }
+
+    /// Lets the user pick a logo and keeps sandbox access to it across launches.
+    func chooseWatermarkLogo() {
+        guard let url = fileService.openLogoPanel() else { return }
+        let accessing = url.startAccessingSecurityScopedResource()
+        defer { if accessing { url.stopAccessingSecurityScopedResource() } }
+
+        var watermark = settings.watermark
+        watermark.logoBookmark = try? url.bookmarkData(
+            options: .withSecurityScope,
+            includingResourceValuesForKeys: nil,
+            relativeTo: nil
+        )
+        watermark.logoName = url.lastPathComponent
+        watermark.kind = .logo
+        updateWatermark(watermark)
+    }
+
+    /// Decodes the logo once for the whole batch (nil when not needed).
+    private func loadWatermarkLogo() -> WatermarkLogo? {
+        let watermark = settings.watermark
+        guard watermark.isEnabled, watermark.kind == .logo, let bookmark = watermark.logoBookmark else {
+            return nil
+        }
+        var isStale = false
+        guard let url = try? URL(
+            resolvingBookmarkData: bookmark,
+            options: .withSecurityScope,
+            relativeTo: nil,
+            bookmarkDataIsStale: &isStale
+        ) else {
+            return nil
+        }
+        let accessing = url.startAccessingSecurityScopedResource()
+        defer { if accessing { url.stopAccessingSecurityScopedResource() } }
+
+        if isStale, let refreshed = try? url.bookmarkData(
+            options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil
+        ) {
+            var updated = watermark
+            updated.logoBookmark = refreshed
+            updateWatermark(updated)
+        }
+
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let image = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary) else {
+            return nil
+        }
+        return WatermarkLogo(image: image)
+    }
+
+    private func restoredWatermark() -> WatermarkSettings {
+        guard let data = userDefaults.data(forKey: watermarkDefaultsKey),
+              let watermark = try? JSONDecoder().decode(WatermarkSettings.self, from: data) else {
+            return WatermarkSettings()
+        }
+        return watermark
+    }
+
     func updateSuffixMode(_ suffixMode: SuffixMode) {
         var updated = settings
         updated.suffixMode = suffixMode
@@ -489,6 +558,7 @@ final class ConversionViewModel: ObservableObject {
         }
         var settingsSnapshot = settings
         settingsSnapshot.selectedPresetName = selectedPreset?.name
+        settingsSnapshot.watermarkLogo = loadWatermarkLogo()
         let snapshot = settingsSnapshot
         let conversionService = self.conversionService
         let reserver = OutputNameReserver()

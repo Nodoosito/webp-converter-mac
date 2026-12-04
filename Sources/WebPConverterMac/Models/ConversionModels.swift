@@ -212,6 +212,63 @@ extension ResizeSettings {
     }
 }
 
+/// Text or logo stamped on every photo. Global (not part of presets): a
+/// photographer signs all exports the same way. Persisted between launches.
+struct WatermarkSettings: Codable, Equatable, Sendable {
+    enum Kind: String, Codable, CaseIterable, Sendable {
+        case text, logo
+    }
+
+    /// 3×3 grid, row by row from the top-left corner.
+    enum Position: String, Codable, CaseIterable, Sendable {
+        case topLeft, top, topRight
+        case left, center, right
+        case bottomLeft, bottom, bottomRight
+    }
+
+    var isEnabled = false
+    var kind: Kind = .text
+    var text = "© "
+    var position: Position = .bottomRight
+    /// 0.1...1
+    var opacity: Double = 0.7
+    /// Width of the watermark as a fraction of the photo's width, 0.05...0.5.
+    var relativeSize: Double = 0.2
+    /// Security-scoped bookmark of the chosen logo file (sandbox access).
+    var logoBookmark: Data?
+    var logoName: String?
+
+    private enum CodingKeys: String, CodingKey {
+        case isEnabled, kind, text, position, opacity, relativeSize, logoBookmark, logoName
+    }
+
+    init() {}
+
+    /// Tolerant decoding so settings saved by another version still load.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let defaults = WatermarkSettings()
+        isEnabled = try container.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? defaults.isEnabled
+        kind = try container.decodeIfPresent(Kind.self, forKey: .kind) ?? defaults.kind
+        text = try container.decodeIfPresent(String.self, forKey: .text) ?? defaults.text
+        position = try container.decodeIfPresent(Position.self, forKey: .position) ?? defaults.position
+        opacity = try container.decodeIfPresent(Double.self, forKey: .opacity) ?? defaults.opacity
+        relativeSize = try container.decodeIfPresent(Double.self, forKey: .relativeSize) ?? defaults.relativeSize
+        logoBookmark = try container.decodeIfPresent(Data.self, forKey: .logoBookmark)
+        logoName = try container.decodeIfPresent(String.self, forKey: .logoName)
+    }
+}
+
+/// A decoded logo shared by the parallel conversions of a batch. CGImage is
+/// immutable, so drawing it from several threads at once is safe.
+final class WatermarkLogo: @unchecked Sendable {
+    let image: CGImage
+
+    init(image: CGImage) {
+        self.image = image
+    }
+}
+
 struct ConversionSettings: Sendable {
     var quality: Double = 0.8
     var resizeSettings = ResizeSettings()
@@ -221,6 +278,9 @@ struct ConversionSettings: Sendable {
     var namingPattern: String = ConversionSettings.defaultNamingPattern
     var colorProfile: ColorProfile = .sRGB
     var sharpening: SharpeningLevel = .none
+    var watermark = WatermarkSettings()
+    /// The decoded logo, loaded once per batch when the watermark is a logo.
+    var watermarkLogo: WatermarkLogo?
     var selectedPresetName: String?
 
     static let defaultNamingPattern = "{nom}-{dimensions}"
