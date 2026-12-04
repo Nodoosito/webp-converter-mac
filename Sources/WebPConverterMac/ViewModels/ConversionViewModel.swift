@@ -177,8 +177,18 @@ final class ConversionViewModel: ObservableObject {
         }
         addFiles(urls.sorted { $0.lastPathComponent < $1.lastPathComponent })
 
-        // In-memory only (never persisted), to stage a photographer's setup.
+        // In-memory only (never persisted), to stage a web or photographer setup.
         switch environment["ORLO_DEMO_PROFILE"] {
+        case "web":
+            settings.quality = 0.8
+            settings.resizeSettings.mode = .width
+            settings.resizeSettings.width = 1920
+            settings.resizeSettings.keepAspectRatio = true
+            settings.colorProfile = .sRGB
+            settings.metadataPolicy = .none
+            settings.sharpening = .none
+            settings.suffixMode = .dimensions
+            refreshSelectedPreset()
         case "hero", "photographer":
             settings.quality = 0.82
             settings.resizeSettings.mode = .longEdge
