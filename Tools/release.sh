@@ -3,7 +3,9 @@
 #   1. App Store : l'archive est rangée dans l'Organizer d'Xcode
 #      (Window › Organizer › Distribute App › App Store Connect) ;
 #   2. Hors App Store (Gumroad) : export « Developer ID » → DMG signé
-#      → notarisation Apple → agrafage → vérification Gatekeeper.
+#      → notarisation Apple → agrafage → vérification Gatekeeper ;
+#   3. Avec --publish : le DMG part sur GitHub Releases (Tools/publish.sh),
+#      derrière le lien permanent utilisé par Gumroad.
 #
 # Prérequis (une fois) :
 #   1. Certificat « Developer ID Application » dans le Trousseau.
@@ -14,6 +16,7 @@
 #      build envoyé sur App Store Connect.
 #
 # Usage : Tools/release.sh            (profil de notarisation : uptimist)
+#         Tools/release.sh --publish  (et publie sur GitHub Releases)
 #         NOTARY_PROFILE=xxx Tools/release.sh
 set -euo pipefail
 
@@ -42,6 +45,7 @@ echo "  version $VERSION ($BUILD), commit $(git rev-parse --short HEAD)"
 
 WORK=$ROOT/build/release/$NAME
 rm -rf "$WORK" && mkdir -p "$WORK"
+git rev-parse HEAD > "$WORK/commit"
 
 # MARK: Archive
 
@@ -102,4 +106,10 @@ xcrun stapler staple "$DMG"
 
 shasum -a 256 "$DMG" | awk '{print $1}' > "$DMG.sha256"
 echo "✔ App Store : Xcode › Window › Organizer › « Orlo $VERSION ($BUILD) » › Distribute App"
-echo "✔ Gumroad   : $DMG"
+echo "✔ DMG       : $DMG"
+
+if [[ ${1:-} == --publish ]]; then
+  Tools/publish.sh "$VERSION" "$BUILD"
+else
+  echo "  Publication GitHub (lien Gumroad) : Tools/publish.sh"
+fi
