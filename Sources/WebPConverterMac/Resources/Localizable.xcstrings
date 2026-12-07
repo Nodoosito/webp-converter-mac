@@ -1893,6 +1893,7 @@
       }
     },
     "settings.support" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {

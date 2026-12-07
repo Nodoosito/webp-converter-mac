@@ -1,6 +1,7 @@
 # Orlo — fiche App Store (FR + EN)
 
 Deux cibles principales : **développeurs web** et **photographes**.
+Nom App Store : **Orlo Converter** (« Orlo » seul est déjà pris par une autre app). L'app s'affiche toujours « Orlo » sur le Mac.
 Les limites Apple sont indiquées entre crochets ; les longueurs sont vérifiées.
 Ne jamais mentionner Gumroad, un prix ou une autre plateforme dans la fiche App Store.
 
@@ -12,13 +13,13 @@ Ne jamais mentionner Gumroad, un prix ou une autre plateforme dans la fiche App 
 
 ## Français (France)
 
-**Nom** [30] : `Orlo – Convertisseur WebP`
+**Nom** [30] : `Orlo Converter`
 
-**Sous-titre** [30] : `Images légères, web et photo`
+**Sous-titre** [30] : `Images WebP pour web et photo`
 
 **Mots-clés** [100] :
 ```
-compresser,raw,convertir,lot,redimensionner,filigrane,jpeg,png,heic,site,optimiser,exif,srgb,poids
+convertisseur,compresser,raw,lot,redimensionner,filigrane,jpeg,png,heic,site,optimiser,exif,srgb
 ```
 
 **Texte promotionnel** [170] :
@@ -62,13 +63,13 @@ Nécessite macOS 14 ou ultérieur.
 
 ## English (U.S.)
 
-**Name** [30]: `Orlo – WebP Converter`
+**Name** [30]: `Orlo Converter`
 
-**Subtitle** [30]: `Lighter images for web & photo`
+**Subtitle** [30]: `WebP images for web & photo`
 
 **Keywords** [100]:
 ```
-compress,raw,convert,batch,resize,watermark,jpeg,png,heic,website,optimize,exif,srgb,jpg,size
+compress,raw,batch,resize,watermark,jpeg,png,heic,website,optimize,exif,srgb,jpg,lighter,metadata
 ```
 
 **Promotional Text** [170]:
