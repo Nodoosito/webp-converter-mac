@@ -69,7 +69,7 @@ struct InspectorView: View {
         Section(t("sidebar.section.export")) {
             LabeledContent(t("settings.quality.label")) {
                 HStack(spacing: 10) {
-                    Slider(value: binding(\.quality, viewModel.updateQuality), in: 0.1...1, step: 0.05)
+                    Slider(value: binding(\.quality) { viewModel.updateQuality($0) }, in: 0.1...1, step: 0.05)
                         .labelsHidden()
                     Text("\(Int((settings.quality * 100).rounded())) %")
                         .monospacedDigit()
@@ -79,7 +79,7 @@ struct InspectorView: View {
             }
             .help(t("settings.quality.help"))
 
-            Picker(t("settings.resize.label"), selection: binding(\.resizeSettings.mode, viewModel.updateResizeMode)) {
+            Picker(t("settings.resize.label"), selection: binding(\.resizeSettings.mode) { viewModel.updateResizeMode($0) }) {
                 ForEach(ResizeMode.allCases) { Text($0.localizedTitle).tag($0) }
             }
             .help(t("settings.resize.help"))
@@ -88,15 +88,15 @@ struct InspectorView: View {
             case .original:
                 EmptyView()
             case .longEdge:
-                numberField(t("inspector.resize.long_edge"), binding(\.resizeSettings.longEdge, viewModel.updateLongEdge), unit: "px")
+                numberField(t("inspector.resize.long_edge"), binding(\.resizeSettings.longEdge) { viewModel.updateLongEdge($0) }, unit: "px")
             case .percentage:
-                numberField(t("inspector.resize.scale"), binding(\.resizeSettings.percentage, viewModel.updatePercentage), unit: "%")
+                numberField(t("inspector.resize.scale"), binding(\.resizeSettings.percentage) { viewModel.updatePercentage($0) }, unit: "%")
             case .width:
-                numberField(t("resize.width"), binding(\.resizeSettings.width, viewModel.updateWidth), unit: "px")
-                Toggle(t("settings.keep_aspect_ratio"), isOn: binding(\.resizeSettings.keepAspectRatio, viewModel.updateKeepAspectRatio))
+                numberField(t("resize.width"), binding(\.resizeSettings.width) { viewModel.updateWidth($0) }, unit: "px")
+                Toggle(t("settings.keep_aspect_ratio"), isOn: binding(\.resizeSettings.keepAspectRatio) { viewModel.updateKeepAspectRatio($0) })
             case .height:
-                numberField(t("resize.height"), binding(\.resizeSettings.height, viewModel.updateHeight), unit: "px")
-                Toggle(t("settings.keep_aspect_ratio"), isOn: binding(\.resizeSettings.keepAspectRatio, viewModel.updateKeepAspectRatio))
+                numberField(t("resize.height"), binding(\.resizeSettings.height) { viewModel.updateHeight($0) }, unit: "px")
+                Toggle(t("settings.keep_aspect_ratio"), isOn: binding(\.resizeSettings.keepAspectRatio) { viewModel.updateKeepAspectRatio($0) })
             }
         }
     }
@@ -105,12 +105,12 @@ struct InspectorView: View {
 
     private var colorSection: some View {
         Section {
-            Picker(t("settings.color.label"), selection: binding(\.colorProfile, viewModel.updateColorProfile)) {
+            Picker(t("settings.color.label"), selection: binding(\.colorProfile) { viewModel.updateColorProfile($0) }) {
                 ForEach(ColorProfile.allCases) { Text($0.localizedTitle).tag($0) }
             }
             .help(t("settings.color.help"))
 
-            Picker(t("settings.metadata.label"), selection: binding(\.metadataPolicy, viewModel.updateMetadataPolicy)) {
+            Picker(t("settings.metadata.label"), selection: binding(\.metadataPolicy) { viewModel.updateMetadataPolicy($0) }) {
                 ForEach(MetadataPolicy.allCases) { Text($0.localizedTitle).tag($0) }
             }
         } header: {
@@ -139,7 +139,7 @@ struct InspectorView: View {
 
     private var finishingSection: some View {
         Section(t("sidebar.section.finishing")) {
-            Picker(t("settings.sharpening.label"), selection: binding(\.sharpening, viewModel.updateSharpening)) {
+            Picker(t("settings.sharpening.label"), selection: binding(\.sharpening) { viewModel.updateSharpening($0) }) {
                 ForEach(SharpeningLevel.allCases) { Text($0.localizedTitle).tag($0) }
             }
             .help(t("settings.sharpening.help"))
@@ -204,13 +204,13 @@ struct InspectorView: View {
 
     private var namingSection: some View {
         Section {
-            Picker(t("settings.suffix.label"), selection: binding(\.suffixMode, viewModel.updateSuffixMode)) {
+            Picker(t("settings.suffix.label"), selection: binding(\.suffixMode) { viewModel.updateSuffixMode($0) }) {
                 ForEach(SuffixMode.allCases) { Text($0.localizedTitle).tag($0) }
             }
             .help(t("settings.suffix.help"))
 
             if settings.suffixMode == .custom {
-                TextField(t("naming.pattern"), text: binding(\.namingPattern, viewModel.updateNamingPattern),
+                TextField(t("naming.pattern"), text: binding(\.namingPattern) { viewModel.updateNamingPattern($0) },
                           prompt: Text(ConversionSettings.defaultNamingPattern))
                     .font(.system(.body, design: .monospaced))
                 tokenChips
@@ -273,7 +273,7 @@ struct InspectorView: View {
     /// update method (which clamps values and refreshes the matching preset).
     private func binding<Value>(
         _ keyPath: KeyPath<ConversionSettings, Value>,
-        _ update: @escaping (Value) -> Void
+        _ update: @escaping @MainActor @Sendable (Value) -> Void
     ) -> Binding<Value> {
         Binding(get: { viewModel.settings[keyPath: keyPath] }, set: update)
     }
