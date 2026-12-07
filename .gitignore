@@ -11,3 +11,6 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 *.xcscmblueprint
+
+# Release builds (Tools/release.sh)
+/build/
