@@ -8,9 +8,9 @@ enum NSItemProviderAsyncError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidFileURLData:
-            return "Impossible d'extraire une URL valide depuis l'élément déposé."
+            return L10n.text("error.drop.invalid_url")
         case .unsupportedDroppedItem:
-            return "Le contenu déposé ne contient pas d'URL de fichier exploitable."
+            return L10n.text("error.drop.unsupported")
         }
     }
 }

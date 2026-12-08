@@ -28,15 +28,15 @@ enum WebPEncoder {
         var errorDescription: String? {
             switch self {
             case .invalidConfiguration:
-                return "Réglages d'encodage WebP invalides."
+                return L10n.text("error.encode.config")
             case .pixelBufferUnavailable:
-                return "Impossible de préparer les pixels de l'image."
+                return L10n.text("error.encode.pixels")
             case .importFailed:
-                return "L'encodeur WebP n'a pas pu lire les pixels de l'image."
+                return L10n.text("error.encode.import")
             case .encodingFailed(let code):
-                return "L'encodage WebP a échoué (code \(code))."
+                return String(format: L10n.text("error.encode.failed"), "\(code)")
             case .muxFailed:
-                return "Impossible d'intégrer le profil couleur ou les métadonnées au fichier WebP."
+                return L10n.text("error.encode.mux")
             }
         }
     }

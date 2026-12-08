@@ -13,7 +13,7 @@ struct FileService {
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = true
-        panel.prompt = "Ajouter"
+        panel.prompt = L10n.text("panel.add")
 
         return panel.runModal() == .OK ? panel.urls : []
     }
@@ -24,7 +24,8 @@ struct FileService {
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
-        panel.prompt = "Choisir"
+        panel.prompt = L10n.text("button.choose")
+        panel.message = L10n.text("panel.output.message")
 
         return panel.runModal() == .OK ? panel.url : nil
     }

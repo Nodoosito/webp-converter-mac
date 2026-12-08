@@ -12,13 +12,13 @@ enum ConversionError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unableToReadImage:
-            return "Impossible de lire l'image source."
+            return L10n.text("error.read_image")
         case .outputFolderUnavailable:
-            return "Le dossier de sortie est indisponible ou inaccessible."
+            return L10n.text("error.output_unavailable")
         case .unableToRender:
-            return "Impossible de préparer l'image pour la conversion."
+            return L10n.text("error.render")
         case .unableToWrite(let details):
-            return "Impossible d'écrire le fichier WebP. \(details)"
+            return String(format: L10n.text("error.write"), details)
         }
     }
 }
