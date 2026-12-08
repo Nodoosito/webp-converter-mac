@@ -11,7 +11,7 @@ Hello,
 Thank you for reviewing Orlo. Here is the requested information. The screen recording is attached to this reply.
 
 1. Screen recording
-The attached recording was captured on a Mac running macOS 27. It starts with launching the app and shows the typical flow: adding images, adjusting export settings, converting and choosing the output folder, checking the before/after comparison and finding the converted files in Finder. Orlo has no account creation, no login, no user-generated content shared with other users, and no paid content.
+The attached recording was captured on a Mac running macOS 27. It starts with launching the app and shows the typical flow: switching the interface language, adding images, adjusting export settings (color profile, metadata, watermark), converting, checking the before/after comparison and opening a converted file. Orlo has no account creation, no login, no user-generated content shared with other users, and no paid content.
 
 2. Purpose and target audience
 Orlo is a native macOS utility that converts images to WebP in batches, entirely offline. WebP files are usually much smaller than PNG or JPEG at a similar visual quality, so websites load faster.
