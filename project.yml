@@ -16,7 +16,7 @@ settings:
     ENABLE_HARDENED_RUNTIME: YES
     # Single source of truth for versions — bump CURRENT_PROJECT_VERSION for each App Store upload.
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "3"
+    CURRENT_PROJECT_VERSION: "4"
 
 packages:
   # Official libwebp sources (Google, BSD-3): macOS ImageIO cannot write WebP.
